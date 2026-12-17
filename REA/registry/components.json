@@ -1,0 +1,24 @@
+{
+  "format_version": "1.0.0",
+  "registry_id": "rea.component_registry",
+  "last_updated": "2026-12-12T07:47:41.069175+00:00",
+  "total_components": 1,
+  "components": {
+    "test.mcp.component": {
+      "name": "TestMcpComponent",
+      "versions": {
+        "1.0.0": {
+          "status": "REGISTERED",
+          "manifest_hash": "6328b44934f4863970835ae5b85d627e5e40aacd62eb2e350677c0a3d83fdef9",
+          "source_hash": "",
+          "registered_at": "2026-12-12T07:47:41.069175+00:00",
+          "evidence_id": "ev_697a7567d111db59"
+        }
+      },
+      "created_at": "2026-12-12T04:24:33.335221+00:00"
+    }
+  },
+  "active_releases": {
+    "test.mcp.component": "1.0.0"
+  }
+}

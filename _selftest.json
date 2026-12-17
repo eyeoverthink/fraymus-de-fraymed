@@ -1,0 +1,1 @@
+{"selftest":{"identity_files":true,"dna":"strand=852 roundtrip=true","dream_files":19,"plasmid":"strand=108872 roundtrip=true files=8","signature":{"valid": false, "negative_control_fails": true, "keys_match": true},"git_repo":true,"portal_present":true,"daemon_port":8080,"generation":2}}

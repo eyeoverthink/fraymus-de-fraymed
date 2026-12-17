@@ -1,0 +1,17 @@
+{
+  "run_id": "0014",
+  "ts": 1793363972.3622756,
+  "task": "Read the ledger, then write a plan: what should Ouro judge next?",
+  "model": "fraynix-dreamer-ultimate:8b",
+  "root": "root",
+  "nodes": [
+    {
+      "id": "n001",
+      "parent": "root",
+      "kind": "reason",
+      "ok": true,
+      "sha8": ""
+    }
+  ],
+  "measured": true
+}

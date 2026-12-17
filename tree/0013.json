@@ -1,0 +1,41 @@
+{
+  "run_id": "0013",
+  "ts": 1793353159.3934326,
+  "task": "Read the newest dream and INDEX.md, then write a plan: pick the next experiment for the replay harness.",
+  "model": "fraynix-dreamer-ultimate:8b",
+  "root": "root",
+  "nodes": [
+    {
+      "id": "n001",
+      "parent": "root",
+      "kind": "read_ledger",
+      "ok": true,
+      "sha8": "e30e04a5"
+    },
+    {
+      "id": "n002",
+      "parent": "n001",
+      "kind": "list_dreams",
+      "ok": true,
+      "sha8": "5f18f058"
+    },
+    {
+      "id": "n003",
+      "parent": "n002",
+      "kind": "write_plan",
+      "ok": true,
+      "sha8": "165e117e",
+      "score": 1.0,
+      "file": "plans/0013-plan-next-experiment-for-replay-harness.md",
+      "backfilled": "from plans/ numbering at repair time (.md target fixed)"
+    },
+    {
+      "id": "n004",
+      "parent": "n003",
+      "kind": "reason",
+      "ok": true,
+      "sha8": ""
+    }
+  ],
+  "measured": true
+}

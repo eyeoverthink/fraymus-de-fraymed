@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#06020c"/>
+      <stop offset="100%" stop-color="#0e0618"/>
+    </linearGradient>
+    <linearGradient id="cardGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#120922"/>
+      <stop offset="100%" stop-color="#180e2f"/>
+    </linearGradient>
+    <linearGradient id="corGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="nexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="kaiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="vexGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b84dff"/><stop offset="100%" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="aumGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="680" fill="url(#bg2)"/>
+
+  <!-- Header -->
+  <rect x="40" y="20" width="1120" height="50" rx="8" fill="#120822" stroke="#00f0ff" stroke-width="1.5" opacity="0.9"/>
+  <text x="60" y="45" fill="#00f0ff" font-family="'Space Grotesk', sans-serif" font-size="13" font-weight="bold" letter-spacing="1">5-AGENCY SYNAPSE BUS &amp; INDEPENDENT DEV COUNCIL (008-E)</text>
+  <text x="60" y="60" fill="#9aa7b8" font-family="'IBM Plex Mono', monospace" font-size="10">DURABLE OUTBOX • LEASE FENCING • REPLAY • GATED QUORUM GOVERNANCE</text>
+  <text x="1140" y="52" text-anchor="end" fill="#00ff88" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="bold">PROOF + AEGIS QUORUM ENFORCED</text>
+
+  <!-- Left Side: 5 Runtime Agencies & Synapse Bus (560px wide) -->
+  <g transform="translate(40, 90)">
+    <rect width="540" height="540" rx="8" fill="url(#cardGrad2)" stroke="#1e133a" stroke-width="1.5"/>
+    <text x="25" y="32" fill="#00f0ff" font-family="'Space Grotesk', sans-serif" font-size="14" font-weight="bold">1. 5 RUNTIME AGENCIES &amp; SYNAPSE OUTBOX</text>
+    <text x="25" y="50" fill="#9aa7b8" font-family="'IBM Plex Mono', monospace" font-size="10">Every agency has dedicated Modelfile, memory contract, and lease tokens</text>
+
+    <!-- Agency Cards -->
+    <g transform="translate(25, 70)">
+      <!-- COR -->
+      <rect x="0" y="0" width="490" height="42" rx="4" fill="#0f172a" stroke="#3b82f6" stroke-width="1"/>
+      <rect x="0" y="0" width="6" height="42" rx="2" fill="#3b82f6"/>
+      <text x="20" y="22" fill="#3b82f6" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">COR (Coordinator)</text>
+      <text x="170" y="22" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">Priority routing &amp; receipts • Never invents evidence</text>
+      <text x="20" y="35" fill="#64748b" font-family="'IBM Plex Mono', monospace" font-size="8">Modelfile: fraymus-cor.Modelfile • Base: llama3.1 • Temp: 0.2</text>
+
+      <!-- NEX -->
+      <rect x="0" y="52" width="490" height="42" rx="4" fill="#0f172a" stroke="#00f0ff" stroke-width="1"/>
+      <rect x="0" y="52" width="6" height="42" rx="2" fill="#00f0ff"/>
+      <text x="20" y="74" fill="#00f0ff" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">NEX (Nexus / Registry)</text>
+      <text x="170" y="74" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">SQLite schema, component registry &amp; dependency trees</text>
+      <text x="20" y="87" fill="#64748b" font-family="'IBM Plex Mono', monospace" font-size="8">Modelfile: fraymus-nex.Modelfile • Schema: ecs/registry.json</text>
+
+      <!-- KAI -->
+      <rect x="0" y="104" width="490" height="42" rx="4" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+      <rect x="0" y="104" width="6" height="42" rx="2" fill="#10b981"/>
+      <text x="20" y="126" fill="#10b981" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">KAI (Prompt Forge)</text>
+      <text x="170" y="126" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">Prompt engineering, SKILL.md specs &amp; code generation</text>
+      <text x="20" y="139" fill="#64748b" font-family="'IBM Plex Mono', monospace" font-size="8">Modelfile: fraymus-kai.Modelfile • Target: tools/forged/</text>
+
+      <!-- VEX -->
+      <rect x="0" y="156" width="490" height="42" rx="4" fill="#0f172a" stroke="#b84dff" stroke-width="1"/>
+      <rect x="0" y="156" width="6" height="42" rx="2" fill="#b84dff"/>
+      <text x="20" y="178" fill="#b84dff" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">VEX (Vector &amp; Boundary)</text>
+      <text x="170" y="178" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">16,384-D HDC binding, associative memory &amp; isolation</text>
+      <text x="20" y="191" fill="#64748b" font-family="'IBM Plex Mono', monospace" font-size="8">Modelfile: fraymus-vex.Modelfile • Realm: FRAYMUS_AGENCY</text>
+
+      <!-- AUM -->
+      <rect x="0" y="208" width="490" height="42" rx="4" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+      <rect x="0" y="208" width="6" height="42" rx="2" fill="#f59e0b"/>
+      <text x="20" y="230" fill="#f59e0b" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">AUM (Audio &amp; Voice)</text>
+      <text x="170" y="230" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">Somatic speech synthesis &amp; SVA gatekeeper</text>
+      <text x="20" y="243" fill="#64748b" font-family="'IBM Plex Mono', monospace" font-size="8">Modelfile: fraymus-aum.Modelfile • Web Speech Prosody</text>
+    </g>
+
+    <!-- Synapse Bus Mechanics Box -->
+    <g transform="translate(25, 345)">
+      <rect width="490" height="170" rx="6" fill="#090414" stroke="#00f0ff" stroke-width="1.2"/>
+      <text x="15" y="24" fill="#00f0ff" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">SYNAPSE BUS PROTOCOL &amp; LEASE FENCING</text>
+      
+      <g transform="translate(15, 38)">
+        <text x="0" y="14" fill="#00ff88" font-family="'IBM Plex Mono', monospace" font-size="10">1. POST /api/synapse/send</text>
+        <text x="180" y="14" fill="#9aa7b8" font-family="'IBM Plex Mono', monospace" font-size="9">Appends message to data/synapse/outbox.jsonl (QUEUED)</text>
+
+        <text x="0" y="36" fill="#00ff88" font-family="'IBM Plex Mono', monospace" font-size="10">2. POST /api/synapse/poll</text>
+        <text x="180" y="36" fill="#9aa7b8" font-family="'IBM Plex Mono', monospace" font-size="9">Issues unique lease_token with 30s TTL (CLAIMED)</text>
+
+        <text x="0" y="58" fill="#00ff88" font-family="'IBM Plex Mono', monospace" font-size="10">3. POST /api/synapse/ack</text>
+        <text x="180" y="58" fill="#9aa7b8" font-family="'IBM Plex Mono', monospace" font-size="9">Fencing check: rejects mismatched lease tokens (ACKNOWLEDGED)</text>
+
+        <text x="0" y="80" fill="#f59e0b" font-family="'IBM Plex Mono', monospace" font-size="10">4. POST /api/synapse/dead-letter</text>
+        <text x="210" y="80" fill="#9aa7b8" font-family="'IBM Plex Mono', monospace" font-size="9">Isolates failed/timed-out messages with reason</text>
+
+        <text x="0" y="102" fill="#38bdf8" font-family="'IBM Plex Mono', monospace" font-size="10">5. POST /api/synapse/replay</text>
+        <text x="180" y="102" fill="#9aa7b8" font-family="'IBM Plex Mono', monospace" font-size="9">Re-queues dead-letter messages with audit trail</text>
+
+        <text x="0" y="122" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="9">✓ Honest Ollama Probe: GET /api/synapse/ollama-status (no fabricated tokens)</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Right Side: Independent Dev Council 008-E (540px wide) -->
+  <g transform="translate(620, 90)">
+    <rect width="540" height="540" rx="8" fill="url(#cardGrad2)" stroke="#1e133a" stroke-width="1.5"/>
+    <text x="25" y="32" fill="#b84dff" font-family="'Space Grotesk', sans-serif" font-size="14" font-weight="bold">2. INDEPENDENT DEV COUNCIL (008-E)</text>
+    <text x="25" y="50" fill="#9aa7b8" font-family="'IBM Plex Mono', monospace" font-size="10">5 Independent Reviewers • Blind Reveal • Hardened Quorum Law</text>
+
+    <!-- 5 Reviewers -->
+    <g transform="translate(25, 70)">
+      <!-- ATLAS -->
+      <rect x="0" y="0" width="490" height="42" rx="4" fill="#0f172a" stroke="#b84dff" stroke-width="1"/>
+      <text x="15" y="24" fill="#b84dff" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">ATLAS</text>
+      <text x="80" y="24" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">Architecture / Planning • 7-Layer ECS Alignment</text>
+      <rect x="420" y="10" width="55" height="22" rx="3" fill="#1b1233" stroke="#b84dff" stroke-width="1"/>
+      <text x="447" y="25" text-anchor="middle" fill="#00ff88" font-family="'IBM Plex Mono', monospace" font-size="9">WEIGHT 1</text>
+
+      <!-- FORGE -->
+      <rect x="0" y="50" width="490" height="42" rx="4" fill="#0f172a" stroke="#b84dff" stroke-width="1"/>
+      <text x="15" y="74" fill="#b84dff" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">FORGE</text>
+      <text x="80" y="74" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">Build Integrity • Real implementations, zero stubs</text>
+      <rect x="420" y="60" width="55" height="22" rx="3" fill="#1b1233" stroke="#b84dff" stroke-width="1"/>
+      <text x="447" y="75" text-anchor="middle" fill="#00ff88" font-family="'IBM Plex Mono', monospace" font-size="9">WEIGHT 1</text>
+
+      <!-- AEGIS -->
+      <rect x="0" y="100" width="490" height="42" rx="4" fill="#0f172a" stroke="#ef4444" stroke-width="1.2"/>
+      <text x="15" y="124" fill="#ef4444" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">AEGIS</text>
+      <text x="80" y="124" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">Security &amp; Safety • No invented evidence, sandboxed</text>
+      <rect x="400" y="110" width="75" height="22" rx="3" fill="#380a0a" stroke="#ef4444" stroke-width="1"/>
+      <text x="437" y="125" text-anchor="middle" fill="#ef4444" font-family="'IBM Plex Mono', monospace" font-size="8" font-weight="bold">MANDATORY</text>
+
+      <!-- PROOF -->
+      <rect x="0" y="150" width="490" height="42" rx="4" fill="#0f172a" stroke="#00ff88" stroke-width="1.2"/>
+      <text x="15" y="174" fill="#00ff88" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">PROOF</text>
+      <text x="80" y="174" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">Verification &amp; Test • Real test counts (e.g. 23/23 PASS)</text>
+      <rect x="400" y="160" width="75" height="22" rx="3" fill="#06381e" stroke="#00ff88" stroke-width="1"/>
+      <text x="437" y="175" text-anchor="middle" fill="#00ff88" font-family="'IBM Plex Mono', monospace" font-size="8" font-weight="bold">MANDATORY</text>
+
+      <!-- NEXUS -->
+      <rect x="0" y="200" width="490" height="42" rx="4" fill="#0f172a" stroke="#b84dff" stroke-width="1"/>
+      <text x="15" y="224" fill="#b84dff" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">NEXUS</text>
+      <text x="80" y="224" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">Integration • Registry dependencies &amp; semver compliance</text>
+      <rect x="420" y="210" width="55" height="22" rx="3" fill="#1b1233" stroke="#b84dff" stroke-width="1"/>
+      <text x="447" y="225" text-anchor="middle" fill="#00ff88" font-family="'IBM Plex Mono', monospace" font-size="9">WEIGHT 1</text>
+    </g>
+
+    <!-- Quorum Gate Rule Box -->
+    <g transform="translate(25, 335)">
+      <rect width="490" height="180" rx="6" fill="#0c0418" stroke="#00ff88" stroke-width="1.2"/>
+      <text x="15" y="24" fill="#00ff88" font-family="'Space Grotesk', sans-serif" font-size="12" font-weight="bold">SERVER-AUTHORITATIVE VERDICT RULE</text>
+
+      <g transform="translate(15, 40)">
+        <rect width="460" height="35" rx="4" fill="#140a24" stroke="#00ff88" stroke-width="1"/>
+        <text x="15" y="22" fill="#00ff88" font-family="'IBM Plex Mono', monospace" font-size="11" font-weight="bold">
+          RULE: PROOF APPROVE + AEGIS APPROVE + TOTAL ≥ 3/5
+        </text>
+      </g>
+
+      <g transform="translate(15, 88)">
+        <text x="0" y="12" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">• Blind Reveal: Council members verdict independently; no shared drafts</text>
+        <text x="0" y="30" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">• Ed25519 Signed Decision Receipt generated upon consensus</text>
+        <text x="0" y="48" fill="#e2e8f0" font-family="'IBM Plex Mono', monospace" font-size="10">• Receipt ID is cryptographically chained to Recursive Gate 3</text>
+        <text x="0" y="66" fill="#f59e0b" font-family="'IBM Plex Mono', monospace" font-size="10">⚠ Any proposal lacking PROOF or AEGIS approval is BLOCKED</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Connective Arrows -->
+  <path d="M 580 360 L 620 360" stroke="#00f0ff" stroke-width="2" stroke-dasharray="3,3"/>
+  <polygon points="620,360 610,355 610,365" fill="#00f0ff"/>
+
+  <text x="40" y="660" fill="#64748b" font-family="'IBM Plex Mono', monospace" font-size="10">EYEOVERTHINK® • Fraymus Governance Engine • Hardened Quorum &amp; Synapse Verification • Port 8080</text>
+</svg>

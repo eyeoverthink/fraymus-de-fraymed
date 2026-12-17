@@ -1,0 +1,17 @@
+{
+  "run_id": "run-1793374138",
+  "ts": 1793374138.8579454,
+  "task": "salvage probe 3",
+  "model": "fraynix-dreamer-ultimate:8b",
+  "root": "root",
+  "nodes": [
+    {
+      "id": "n001",
+      "parent": "root",
+      "kind": "reason",
+      "ok": true,
+      "sha8": ""
+    }
+  ],
+  "measured": true
+}

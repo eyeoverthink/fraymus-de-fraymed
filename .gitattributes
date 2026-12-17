@@ -1,0 +1,7 @@
+# Signed artifacts must have identical bytes in every checkout: a signature over
+# CRLF bytes cannot verify against LF bytes. Pin the signed trees to LF so Windows
+# autocrlf checkouts see exactly what git stores and what verify_dream.py checks.
+dreams/**     text eol=lf
+plans/**      text eol=lf
+*.sig         -text
+CognitiveEventLedger.jsonl text eol=lf

@@ -1,0 +1,28 @@
+# FRAYNIX-DREAMER-120B ULTIMATE v2 — Ollama Modelfile TEMPLATE
+# (the Makefile injects the assembled SYSTEM into the marker inside the SYSTEM block below)
+# Precedent: FRAYNIX-DREAMER-120B.Modelfile (Vaughn D. Scott, 2026-10-30) — params kept with
+# their measured reasons. Base: layer on the existing ultimate weights; cloud variant commented.
+# Architect: Vaughn D. Scott / EYEOVERTHINK(R) / ephless llc / Oakland, CA
+
+# Local 65GB weights edition (the true sovereign brain):
+FROM fraynix-dreamer-ultimate:120b
+# Cloud-routed fallback (see README TRAPS: stop params amputate harmony channels):
+# FROM gpt-oss:120b-cloud
+
+# Phi-Harmonic Sampling & Context Tuning (carried from v1, measured, keep)
+PARAMETER temperature 0.618
+PARAMETER top_p 0.886
+PARAMETER top_k 89
+PARAMETER repeat_penalty 1.1
+PARAMETER num_ctx 32768
+PARAMETER num_predict 16384
+# stop: REMOVED — cloud/local gpt-oss harmony channels self-frame; literal stops amputate the
+# answer channel (measured 2026-10-30, README TRAPS). Do not reintroduce.
+
+# The Makefile/inject.py replaces the marker inside the SYSTEM block below.
+# The marker literal must exist ONLY once, inside the SYSTEM block.
+#--SYSTEM-INJECT--
+SYSTEM """
+@SYSTEM_BODY@
+"""
+#--END-SYSTEM-INJECT--

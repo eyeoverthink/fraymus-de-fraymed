@@ -1,0 +1,85 @@
+{
+  "agent_name": "FRAYNIX-DREAMER ULTIMATE 120B",
+  "version": "4.0.0-ouroboros-carbon-x",
+  "architect": {
+    "name": "Vaughn D. Scott",
+    "alias": "Vaughn Scott / eyeoverthink",
+    "location": "Oakland, California",
+    "entities": [
+      "Eyeoverthink Productions LLC (US Trademark #6098807, Serial #88369735)",
+      "ephless llc (Delaware - ephless.ai, illest.ai, eyeoverthink.com, fraymus.cloud)"
+    ],
+    "university": "San Francisco State University (SFSU - CS Junior: AIS 460, CJ 435, CSC 300GW, CSC 317)"
+  },
+  "base_weights": {
+    "primary_model": "gpt-oss-120b (OpenAI 117B MoE, 5.1B Active Parameters, Harmony Format)",
+    "drive_location": "F:\\",
+    "secondary_mesh_lanes": {
+      "continuity_plasmid": "gemma4:8b",
+      "vision_cortex": "qwen3-vl:4b",
+      "fast_tool_lane": "hermes3:8b",
+      "in_browser_fallback": "MicroTransformer (dim=64, layers=2, heads=4, RoPE + SwiGLU + Hebbian Logit Fusion)"
+    },
+    "phi_tuning": {
+      "temperature": 0.618,
+      "top_p": 0.886,
+      "top_k": 89,
+      "min_p": 0.05,
+      "repeat_penalty": 1.1,
+      "hebbian_blend_alpha": 0.381966011250105,
+      "num_ctx": 32768,
+      "num_predict": 16384,
+      "phi": 1.618033988749895,
+      "phi_inverse": 0.618033988749895,
+      "golden_angle_deg": 137.50776405003785,
+      "phi_75_seal": 4721424167835376.0
+    }
+  },
+  "carbon_x_wasm_container": {
+    "memory_bytes": 256,
+    "registers": {
+      "COMPUTER": "0x00-0x0F (Clock tick, trap vector)",
+      "MEMORY": "0x10-0x1F (Generation, compression flag, kernel byte length, CRC)",
+      "THOUGHT": "0x20-0xBF (Active 2-bit DNA strand + RLE/XOR fossilized blocks)",
+      "PROCESS": "0xC0-0xFF (Mounted JIT WASM bytecode + Physarum bio-pulse 0xFE + Phi resonance 0xFF)"
+    },
+    "verification_tree": "2-Tier FNV-1a/XOR Merkle Cascade -> Async WebCrypto SHA-256 Root Seal",
+    "jit_compiler": "Native WASM block/loop emitter with live WAT opcode parsing",
+    "physarum_coupling": "300 agents on 48x48 torus; bidirectional chemoattractant & variance feedback"
+  },
+  "logic_chain_ring": {
+    "topology": "2 passes x 8 sequential slots (16 stages)",
+    "roles": [
+      "Architect (gpt-oss-120b)",
+      "Algorithm (gpt-oss-120b)",
+      "Data Model (hermes3:8b)",
+      "Implementation (gpt-oss-120b)",
+      "Critic (gemma4:8b)",
+      "Test Designer (hermes3:8b)",
+      "Optimizer (gpt-oss-120b)",
+      "Integrator (gemma4:8b)"
+    ],
+    "protected_delta_fields": [
+      "contradictions",
+      "unsupported_claims"
+    ],
+    "consensus_protocol": "JEV-PORT v2 (threshold=0.80, independent stage voter selection, Wilson 95% CI benchmark)"
+  },
+  "autonomous_git_and_healing": {
+    "git_autosave_enabled": true,
+    "git_remote_user": "eyeoverthink",
+    "dna_encoding": "2-bit high-first (A=00, C=01, G=10, T=11) in fraymus.dna",
+    "wasm_container": "Fraymus_Ouroborus_120B_Portal_v4.html",
+    "self_healing": "Carbon-X SHA-256 Root Seal + IndexedDB/LocalStorage Akashic Persistence + Digital Black Hole dead-hash horizon",
+    "external_mirrors": [
+      "F:\\FRAYNIX-DREAMER-120B-VAULT",
+      "G:\\My Drive\\FRAYNIX-DREAMER-120B-MIRROR"
+    ]
+  },
+  "skills_total": 45,
+  "profit_split": {
+    "vaughn_scott": 0.7,
+    "employee_sub_agents": 0.15,
+    "reinvestment_compute_ip": 0.15
+  }
+}

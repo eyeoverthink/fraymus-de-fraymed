@@ -1,0 +1,12 @@
+{
+  "name": "fraynix-dreamer-unsloth-mirror",
+  "version": "1.0.0",
+  "description": "Fraymus Unsloth Subsystem Mirror - Unified Skill Contract, Tool Dispatcher, and Synapse API",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/unsloth-mirror.test.mjs",
+    "start": "node server/core/synapse-server.js",
+    "fraymus:up": "python tools/fraymus_runner.py",
+    "rem:cycle": "python tools/autonomous_rem_worker.py --interval 60"
+  }
+}

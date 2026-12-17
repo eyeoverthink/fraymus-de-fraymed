@@ -1,0 +1,280 @@
+{
+  "$schema": "./registry.schema.json",
+  "schema": "fraynix-ecs/v2",
+  "author": "Vaughn D. Scott / EYEOVERTHINK® (US Reg #6098807)",
+  "version": "2.0.0",
+  "description": "Unified FRAYNIX ECS World State Registry integrating Component Catalog, MCP Tool Manifests, and Ed25519 Cryptographic Verification Receipts.",
+  "seats": {
+    "grok_seat_1": {
+      "mode": "api_or_browser",
+      "env_key": "XAI_API_KEY",
+      "browser_profile": "ecs/browser_profiles/seat_1",
+      "status": "idle"
+    },
+    "copilot_seat_1": {
+      "mode": "copilot",
+      "copilot_model": "claude-sonnet-5.5",
+      "status": "idle"
+    },
+    "frontier_neon": {
+      "mode": "api",
+      "status": "idle"
+    }
+  },
+  "entities": {
+    "fx-fc1e-8d56-e3ea-0dca": {
+      "name": "Tryme",
+      "type": "agent",
+      "introduced": "2026-04-18T12:00:00Z",
+      "components": {
+        "IdentityComponent": {
+          "entity_id": "fx-fc1e-8d56-e3ea-0dca",
+          "alias": "Tryme",
+          "archetype": "THE_DREAMER"
+        },
+        "ObsidianAffectComponent": {
+          "primary_affect": "focus",
+          "valence": 0.85,
+          "arousal": 0.65,
+          "coherence": 0.94
+        }
+      }
+    },
+    "fx-guest-4993bfdd345e": {
+      "name": "NEON",
+      "type": "guest",
+      "introduced": "2026-04-19T23:55:00Z",
+      "components": {
+        "IdentityComponent": {
+          "entity_id": "fx-guest-4993bfdd345e",
+          "alias": "NEON",
+          "archetype": "FRONTIER_INTELLIGENCE"
+        }
+      }
+    }
+  },
+  "councils": {
+    "master_design_council": {
+      "name": "Master Design Council",
+      "members": [
+        "fx-fc1e-8d56-e3ea-0dca",
+        "fx-guest-4993bfdd345e"
+      ],
+      "quorum": 2,
+      "purpose": "Govern ECS Component evolution, tool forging, and cryptographic ledger verification."
+    }
+  },
+  "components": {
+    "IdentityComponent": {
+      "component_id": "comp-001-identity",
+      "name": "IdentityComponent",
+      "schema_version": "1.0.0",
+      "tier": "1_COGNITIVE_SUBSTRATE",
+      "bitmask": 1,
+      "category": "Identity",
+      "description": "Unique sovereign identity, alias, and archetype definition.",
+      "mutability": "immutable",
+      "persistence": "ledger",
+      "data_structure": {
+        "type": "object",
+        "required": [
+          "entity_id",
+          "alias"
+        ],
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "pattern": "^fx-[a-zA-Z0-9_-]+$"
+          },
+          "alias": {
+            "type": "string"
+          },
+          "archetype": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ObsidianAffectComponent": {
+      "component_id": "comp-006-affect",
+      "name": "ObsidianAffectComponent",
+      "schema_version": "1.1.0",
+      "tier": "2_EMOTION_AND_EMPATHY",
+      "bitmask": 32,
+      "category": "Affect",
+      "description": "Obsidian micro-emotional state coordinates across 1024-token affect vector space.",
+      "mutability": "mutable",
+      "persistence": "memory",
+      "data_structure": {
+        "type": "object",
+        "required": [
+          "primary_affect",
+          "valence",
+          "arousal"
+        ],
+        "properties": {
+          "primary_affect": {
+            "type": "string"
+          },
+          "valence": {
+            "type": "number",
+            "minimum": -1.0,
+            "maximum": 1.0
+          },
+          "arousal": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
+          },
+          "coherence": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ToolDefinitionComponent": {
+      "component_id": "comp-041-tooldef",
+      "name": "ToolDefinitionComponent",
+      "schema_version": "1.0.0",
+      "tier": "9_ADVANCED_SOVEREIGN",
+      "bitmask": 1099511627776,
+      "category": "ToolForge",
+      "description": "Sovereign Tool Maker forged tool metadata and executable wrapper specification.",
+      "mutability": "append_only",
+      "persistence": "disk_fs",
+      "data_structure": {
+        "type": "object",
+        "required": [
+          "tool_name",
+          "language",
+          "source_path"
+        ],
+        "properties": {
+          "tool_name": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "python",
+              "javascript",
+              "java",
+              "powershell",
+              "shell"
+            ]
+          },
+          "source_path": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "tools": {
+    "defraymed_discovery_brief": {
+      "name": "defraymed_discovery_brief",
+      "description": "Discovery Copilot B2B engine: extracts client goals, technical constraints, budget, timeline, and recommends architecture playbooks.",
+      "version": "1.0.0",
+      "execution_mode": "local_sync",
+      "receipt_required": true,
+      "timeout_ms": 15000,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "notes"
+        ],
+        "properties": {
+          "notes": {
+            "type": "string",
+            "description": "Raw unformatted discovery meeting transcript or intake text"
+          },
+          "client_name": {
+            "type": "string",
+            "description": "Optional name of the client organization"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "brief": {
+            "type": "object"
+          }
+        }
+      },
+      "required_components": [
+        "IdentityComponent"
+      ],
+      "emitted_components": [
+        "DiscoveryBriefComponent"
+      ]
+    },
+    "defraymed_tool_maker": {
+      "name": "defraymed_tool_maker",
+      "description": "Sovereign Tool Maker: generates verified, sandboxed, self-contained Python scripts for ad-hoc business and engineering requirements.",
+      "version": "1.2.0",
+      "execution_mode": "local_sync",
+      "receipt_required": true,
+      "timeout_ms": 30000,
+      "input_schema": {
+        "type": "object",
+        "required": [
+          "spec"
+        ],
+        "properties": {
+          "spec": {
+            "type": "string",
+            "description": "Functional specification or natural language description of tool requirements"
+          },
+          "tool_name": {
+            "type": "string",
+            "description": "Optional snake_case identifier for generated tool file"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "tool_name": {
+            "type": "string"
+          },
+          "file_path": {
+            "type": "string"
+          },
+          "passed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "required_components": [
+        "IdentityComponent"
+      ],
+      "emitted_components": [
+        "ToolDefinitionComponent"
+      ]
+    }
+  },
+  "verification": {
+    "algorithm": "Ed25519",
+    "canonicalization": "RFC-8785-JCS",
+    "signature": "e5c26b8fb7b92f9d8e7d23a1a31c512cf1d41872dfa61763ef873f55442f4c2c54a9f242502ef4c672b14421b3bfa99b9cf806b72a6a02b1f55a133464522d08",
+    "public_key": "9e51c27ec1be6031448b111e13cbef78e06381e4b859942a15f02bc3be4cf6a3",
+    "timestamp": "2026-04-20T00:00:00Z",
+    "payload_sha256": "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+    "signer_entity_id": "fx-fc1e-8d56-e3ea-0dca",
+    "key_fingerprint": "tools/identity/pub.txt",
+    "previous_receipt_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "chain_index": 1,
+    "status": "verified"
+  }
+}

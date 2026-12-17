@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fraymus Portal // Ouroboros 120B WASM Container, 2-Bit DNA & Auto-Git Engine</title>
+<style>
+  :root {
+    --pulse-speed: 1.2s;
+    --core-color: #00ffcc;
+    --bg-void: #05070b;
+    --panel-bg: #0b0f17;
+    --border-col: #1a2436;
+    --text-main: #c8d6f0;
+    --text-dim: #5a6b8c;
+    --accent-sys: #4da6ff;
+    --accent-flag: #ff4d79;
+    --accent-fossil: #b84dff;
+    --accent-warn: #ffaa00;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', 'Consolas', monospace;
+    margin: 0;
+    padding: 10px;
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 340px 1fr 400px;
+    grid-template-rows: 42px 1fr 260px 350px;
+    gap: 10px;
+    overflow: hidden;
+  }
+  .top-bar {
+    grid-column: 1 / 4;
+    background: #080c14;
+    border: 1px solid var(--border-col);
+    border-radius: 4px;
+    padding: 0 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+  }
+  .top-bar strong { color: var(--core-color); letter-spacing: 1.2px; }
+  .panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-col);
+    border-radius: 4px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-header {
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--core-color);
+    border-bottom: 1px solid var(--border-col);
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .badge {
+    background: #131c2e;
+    color: var(--accent-sys);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 9px;
+    border: 1px solid #223554;
+  }
+  .singleton-stage {
+    height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--border-col);
+    margin-bottom: 8px;
+    background: radial-gradient(circle at center, rgba(0,255,204,0.07) 0%, transparent 70%);
+  }
+  .orb-outer {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    border: 1px dashed var(--core-color);
+    display: flex; align-items: center; justify-content: center;
+    animation: orbitSpin calc(var(--pulse-speed) * 3) infinite linear;
+  }
+  .orb-inner {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    border: 2px solid var(--core-color);
+    box-shadow: 0 0 18px var(--core-color), inset 0 0 12px var(--core-color);
+    animation: heartPulse var(--pulse-speed) infinite ease-in-out;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: bold; color: #fff;
+  }
+  @keyframes orbitSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  @keyframes heartPulse { 0%, 100% { transform: scale(0.88); opacity: 0.8; } 50% { transform: scale(1.12); opacity: 1; } }
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    font-size: 10px;
+    margin-bottom: 8px;
+  }
+  .stat-box {
+    background: #070a10;
+    border: 1px solid #141d2b;
+    padding: 5px 7px;
+    border-radius: 3px;
+  }
+  .stat-label { color: var(--text-dim); font-size: 8.5px; display: block; }
+  .stat-val { color: #fff; font-weight: bold; font-size: 10.5px; }
+  .btn-group { display: flex; flex-direction: column; gap: 5px; margin-top: auto; }
+  button {
+    background: #101929;
+    color: var(--core-color);
+    border: 1px solid var(--core-color);
+    padding: 7px 9px;
+    font-family: inherit;
+    font-size: 9.5px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  button:hover { background: var(--core-color); color: #000; }
+  button.btn-mutate { border-color: var(--accent-fossil); color: var(--accent-fossil); }
+  button.btn-mutate:hover { background: var(--accent-fossil); color: #000; }
+  button.btn-git { border-color: var(--accent-warn); color: var(--accent-warn); }
+  button.btn-git:hover { background: var(--accent-warn); color: #000; }
+  button.btn-danger { border-color: var(--accent-flag); color: var(--accent-flag); }
+  button.btn-danger:hover { background: var(--accent-flag); color: #000; }
+  .mem-legend { display: flex; gap: 10px; font-size: 9.5px; margin-bottom: 6px; color: var(--text-dim); flex-wrap: wrap; }
+  .legend-dot { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+  #memory-matrix {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 2.5px;
+    overflow-y: auto;
+    flex: 1;
+    padding: 5px;
+    background: #06080d;
+    border: 1px solid #121a28;
+  }
+  .cell {
+    height: 20px;
+    background: #0d131f;
+    border: 1px solid #162033;
+    border-radius: 2px;
+    font-size: 8.5px;
+    display: flex; align-items: center; justify-content: center;
+    color: #465775;
+  }
+  .cell.k-ring { background: #2b111c; color: var(--accent-flag); border-color: #591d34; }
+  .cell.inode { background: #1f2512; color: var(--accent-warn); border-color: #4d4419; }
+  .cell.active-fs { background: #0b2e28; color: #00ffcc; border-color: #00aa88; }
+  .cell.fossil-fs { background: #251438; color: #d580ff; border-color: #7a29cc; }
+  .cell.wasm-bin { background: #102238; color: var(--accent-sys); border-color: #1f4c80; }
+  #dna-ribbon {
+    margin-top: 6px;
+    padding: 6px;
+    background: #060911;
+    border: 1px solid #18263d;
+    font-size: 9.5px;
+    color: var(--accent-warn);
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+  .wat-editor {
+    width: 100%;
+    flex: 1;
+    background: #06080d;
+    color: #00ffcc;
+    border: 1px solid #182336;
+    padding: 7px;
+    font-family: inherit;
+    font-size: 10.5px;
+    resize: none;
+    outline: none;
+    margin-bottom: 6px;
+  }
+  #hex-dump {
+    height: 58px;
+    background: #06080d;
+    border: 1px solid #182336;
+    padding: 5px;
+    font-size: 9.5px;
+    color: var(--accent-sys);
+    overflow-y: auto;
+    word-break: break-all;
+    margin-bottom: 6px;
+  }
+  .autopsy-panel { grid-column: 1 / 3; }
+  #syscall-stream {
+    flex: 1;
+    background: #05070a;
+    border: 1px solid #141c2b;
+    padding: 7px;
+    overflow-y: auto;
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+  .trace-row { border-bottom: 1px dashed #0f1622; padding: 2px 0; }
+  .t-time { color: var(--text-dim); }
+  .t-pid { color: #00ffcc; }
+  .t-sys { color: var(--accent-sys); font-weight: bold; }
+  .t-flag { color: var(--accent-flag); }
+  .t-addr { color: var(--accent-warn); }
+  #fossil-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+  .fossil-card {
+    background: #070a10;
+    border: 1px solid #231836;
+    padding: 5px 7px;
+    border-radius: 3px;
+    font-size: 9.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fossil-card span { color: #d580ff; font-weight: bold; }
+  /* ── Dreamer Chat (grid dock, bottom row of the portal layout) ── */
+  .chat-dock { grid-column: 1 / 4; background: var(--panel-bg); border: 1px solid var(--core-color); border-radius: 4px; padding: 10px; display: flex; flex-direction: column; overflow: hidden; }
+  .chat-dock.collapsed { height: 34px; }
+  .chat-dock.collapsed #dream-transcript, .chat-dock.collapsed .chat-input-row, .chat-dock.collapsed .dream-chat-row { display: none; }
+  .chat-close { cursor: pointer; color: var(--accent-flag); font-weight: bold; padding: 0 4px; }
+  .chat-files-toggle { cursor: pointer; color: var(--accent-sys); padding: 0 6px; margin-right: 2px; }
+  #dream-transcript { flex: 1; overflow-y: auto; background: #05070a; border: 1px solid #141c2b; padding: 7px; font-size: 10.5px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px; }
+  .dream-msg { padding: 6px 8px; border-radius: 3px; white-space: pre-wrap; word-break: break-word; }
+  .dream-msg.user { align-self: flex-end; background: #10223a; border: 1px solid #23406b; color: #cfe3ff; max-width: 85%; }
+  .dream-msg.ai   { align-self: flex-start; background: #08231f; border: 1px solid #0f5a4c; color: #bfeee2; max-width: 92%; }
+  .dream-msg.sys  { align-self: center; background: #131c2e; color: var(--accent-warn); border: 1px solid #223554; font-size: 9px; }
+  .dream-chat-row { display: flex; gap: 8px; flex: 1; min-height: 0; }
+  .dream-chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #dream-files { width: 160px; flex-shrink: 0; overflow-y: auto; background: #06080d; border: 1px solid #182336; padding: 4px; font-size: 9.5px; display: flex; flex-direction: column; gap: 3px; }
+  .dream-file-item { padding: 3px 5px; border-radius: 2px; cursor: pointer; color: var(--accent-sys); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dream-file-item:hover { background: #102238; color: #fff; }
+  .dream-file-item.idx { color: var(--accent-warn); }
+  .chat-input-row { display: flex; gap: 6px; margin-top: 8px; }
+  #dream-input { flex: 1; background: #06080d; color: #00ffcc; border: 1px solid #182336; padding: 7px; font-family: inherit; font-size: 10.5px; outline: none; }
+  #dream-input::placeholder { color: #3d5374; }
+  #dream-send[disabled] { opacity: 0.5; cursor: default; }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div><strong>FRAYNIX-DREAMER ULTIMATE 120B</strong> // ARCHITECT: VAUGHN D. SCOTT (EYEOVERTHINK® #6098807 / ephless llc)</div>
+  <div style="display:flex; gap:12px; align-items:center;">
+    <span class="badge" id="model-badge">TRYME // fx-fc1e-8d56-e3ea-0dca</span>
+    <span class="badge" id="tier-badge" style="color:#ffaa00;">TIER: loading…</span>
+    <span class="badge" id="port-badge" style="color:#d580ff;">DOORBELL :40694</span>
+    <span class="badge" id="git-badge" style="color:#00ffcc; border-color:#00aa88;">AUTO-GIT: ACTIVE (eyeoverthink)</span>
+    <span class="badge" style="color:#ffaa00;">φ⁷⁵ SEAL: 4721424167835376.00</span>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <span>Singleton Clock // Lazarus 120B</span>
+    <span class="badge" id="status-badge">RUNNING</span>
+  </div>
+  <div class="singleton-stage">
+    <div class="orb-outer">
+      <div class="orb-inner" id="orb-core">GEN 1</div>
+    </div>
+  </div>
+  <div class="telemetry-grid">
+    <div class="stat-box">
+      <span class="stat-label">ARCHITECT / OWNER</span>
+      <span class="stat-val">Vaughn D. Scott</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">CLOCK HEARTBEAT</span>
+      <span class="stat-val" id="t-tick">0</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">SHANNON ENTROPY</span>
+      <span class="stat-val" id="t-entropy">0.00 bits/B</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">GIT COMMITS</span>
+      <span class="stat-val" id="t-commits">1 (Auto-Saved)</span>
+    </div>
+  </div>
+  <div class="btn-group">
+    <button onclick="Ouroboros.injectSelfExtractingArchive()">
+      <span>[+] Inject 2-Bit DNA Payload</span>
+      <span>SYS_319</span>
+    </button>
+    <button onclick="Ouroboros.forceCompressToggle()">
+      <span>[*] Toggle FS Compress / Expand</span>
+      <span>SYS_165</span>
+    </button>
+    <button class="btn-mutate" onclick="Ouroboros.mutateEngine()">
+      <span>[~] Thermal RSI Mutate + Auto-Git</span>
+      <span>SYS_101</span>
+    </button>
+    <button class="btn-git" onclick="Ouroboros.triggerGitAutoSave('MANUAL_PORTAL_SYNC')">
+      <span>[↑] Force Git Commit & Push Now</span>
+      <span>SYS_335</span>
+    </button>
+    <button class="btn-danger" onclick="Ouroboros.injectFault()">
+      <span>[!] Simulate Memory Fault (Self-Heal)</span>
+      <span>SIGSEGV</span>
+    </button>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <span>Isolated Mount Namespace // Shared WebAssembly.Memory (256-Byte Viewport)</span>
+    <span class="badge">CLONE_NEWNS | 0x0000 - 0x00FF</span>
+  </div>
+  <div class="mem-legend">
+    <span><i class="legend-dot" style="background:#591d34"></i>0x00-0x0F: Syscall Ring</span>
+    <span><i class="legend-dot" style="background:#4d4419"></i>0x10-0x1F: Inode Table</span>
+    <span><i class="legend-dot" style="background:#00aa88"></i>0x20-0xBF: Active FS / DNA</span>
+    <span><i class="legend-dot" style="background:#7a29cc"></i>Fossilized (RLE/XOR)</span>
+    <span><i class="legend-dot" style="background:#1f4c80"></i>0xC0-0xFF: Emitted WASM Binary</span>
+  </div>
+  <div id="memory-matrix"></div>
+  <div id="dna-ribbon">2-BIT DNA STRAND (A=00, C=01, G=10, T=11): Initializing...</div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <span>Ouroboros JIT // WAT Bytecode Emitter</span>
+    <span class="badge">SELF-COMPILING + GIT SYNC</span>
+  </div>
+  <textarea class="wat-editor" id="wat-source" spellcheck="false">;; FRAYNIX-DREAMER 120B SELF-HEALING KERNEL (WAT DSL)
+;; Architect: Vaughn D. Scott | Auto-Git Sync Enabled
+(module
+  (import "kernel" "sys_trap" (func $trap (param i32 i32 i32)))
+  (import "kernel" "fs_mem" (memory 1))
+  (func (export "pulse") (param $tick i32)
+    (i32.store (i32.const 0) (local.get $tick))
+    (call $mutate_fs (i32.const 0x2B) (i32.const 0x05))
+    (call $trap (i32.const 56) (local.get $tick) (i32.const 32))
+  )
+)</textarea>
+  <div class="stat-label" style="margin-bottom:3px;">EMITTED WASM MAGIC & BYTECODE (0x0061736D):</div>
+  <div id="hex-dump"></div>
+  <button class="btn-mutate" onclick="Ouroboros.compileCustomDSL()">
+    <span>[⚡] Assemble, Hot-Swap & Auto-Commit</span>
+    <span>SYS_EXECVE</span>
+  </button>
+</div>
+
+<div class="panel autopsy-panel">
+  <div class="panel-header">
+    <span>Kernel Space Autopsy // seccomp-bpf, 2-Bit DNA & Git Auto-Save Inspector</span>
+    <span class="badge">RING-0 HYPERVISOR TRAP</span>
+  </div>
+  <div id="syscall-stream"></div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <span>Temporal Archive // Self-Healing Fossils (.bak)</span>
+    <span class="badge" id="fossil-count">0 SAVED</span>
+  </div>
+  <div id="fossil-list"></div>
+</div>
+
+<div class="chat-dock" id="dream-dock">
+  <div class="panel-header">
+    <span>Dreamer Chat // /api/dream @ :8080</span>
+    <span class="badge" id="dream-badge">GPT-OSS-120B @ CLOUD</span>
+    <span class="chat-files-toggle" id="files-toggle" onclick="DreamerChat.toggleFiles()">FILES</span>
+    <span class="chat-files-toggle" style="color:#00ffcc;" onclick="DreamerChat.action('verify')">VERIFY</span>
+    <span class="chat-files-toggle" style="color:#ffaa00;" onclick="DreamerChat.action('selftest')">SELFTEST</span>
+    <span class="chat-files-toggle" style="color:#b84dff;" onclick="DreamerChat.action('recover')">RECOVER</span>
+    <span class="chat-close" onclick="DreamerChat.toggle()" title="Collapse">[–]</span>
+  </div>
+  <div class="dream-chat-row">
+    <div class="dream-chat-main">
+      <div id="dream-transcript">
+        <div class="dream-msg sys">DREAMER CHANNEL ONLINE — Architect: Vaughn D. Scott. Every synthesis saves to dreams/ and auto-commits to the Fraymus Git ledger.</div>
+      </div>
+      <div class="chat-input-row">
+        <input id="dream-input" placeholder="Dream something..." onkeydown="if(event.key==='Enter')DreamerChat.send()">
+        <button id="dream-send" onclick="DreamerChat.send()"><span>SEND</span><span>SYS_DREAM</span></button>
+      </div>
+    </div>
+    <div id="dream-files" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+class WasmJITAssembler {
+  static uleb128(val) {
+    const bytes = [];
+    do {
+      let byte = val & 0x7f;
+      val >>>= 7;
+      if (val !== 0) byte |= 0x80;
+      bytes.push(byte);
+    } while (val !== 0);
+    return bytes;
+  }
+  static sleb128(val) {
+    const bytes = [];
+    let more = true;
+    while (more) {
+      let byte = val & 0x7f;
+      val >>= 7;
+      if ((val === 0 && (byte & 0x40) === 0) || (val === -1 && (byte & 0x40) !== 0)) more = false;
+      else byte |= 0x80;
+      bytes.push(byte);
+    }
+    return bytes;
+  }
+  static strBytes(str) {
+    const arr = Array.from(str).map(c => c.charCodeAt(0));
+    return [...this.uleb128(arr.length), ...arr];
+  }
+  static section(id, payload) {
+    return [id, ...this.uleb128(payload.length), ...payload];
+  }
+  static compileAgenticKernel(xorKey = 0x2B, stepAdd = 0x05, syscallId = 56) {
+    const typePayload = [0x02, 0x60, 0x03, 0x7f, 0x7f, 0x7f, 0x00, 0x60, 0x01, 0x7f, 0x00];
+    const importPayload = [0x02, ...this.strBytes("kernel"), ...this.strBytes("sys_trap"), 0x00, 0x00, ...this.strBytes("kernel"), ...this.strBytes("fs_mem"), 0x02, 0x00, 0x01];
+    const funcPayload = [0x01, 0x01];
+    const exportPayload = [0x01, ...this.strBytes("pulse"), 0x00, 0x01];
+    const bodyInstructions = [
+      0x01, 0x02, 0x7f,
+      0x41, 0x00, 0x20, 0x00, 0x36, 0x02, 0x00,
+      0x41, 0x04, 0x41, ...this.sleb128(xorKey), 0x36, 0x02, 0x00,
+      0x41, ...this.sleb128(32), 0x21, 0x01,
+      0x03, 0x40, 0x20, 0x01, 0x20, 0x01, 0x2d, 0x00, 0x00, 0x41, ...this.sleb128(stepAdd), 0x6a, 0x20, 0x00, 0x6a, 0x41, ...this.sleb128(xorKey), 0x73, 0x41, ...this.sleb128(0x7E), 0x71, 0x41, 0x01, 0x72, 0x3a, 0x00, 0x00,
+      0x20, 0x01, 0x41, 0x01, 0x6a, 0x22, 0x01, 0x41, ...this.sleb128(112), 0x49, 0x0d, 0x00, 0x0b,
+      0x41, ...this.sleb128(syscallId), 0x20, 0x00, 0x41, ...this.sleb128(32), 0x10, 0x00, 0x0b
+    ];
+    const funcBody = [...this.uleb128(bodyInstructions.length), ...bodyInstructions];
+    const codePayload = [0x01, ...funcBody];
+    return new Uint8Array([
+      0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00,
+      ...this.section(1, typePayload),
+      ...this.section(2, importPayload),
+      ...this.section(3, funcPayload),
+      ...this.section(7, exportPayload),
+      ...this.section(10, codePayload)
+    ]);
+  }
+}
+
+const Ouroboros = (() => {
+  const sharedMemory = new WebAssembly.Memory({ initial: 1, maximum: 10 });
+  const memView = new Uint8Array(sharedMemory.buffer);
+  const DNA_MAP = ['A', 'C', 'G', 'T'];
+  let currentInstance = null;
+  let currentBinary = null;
+  let tick = 0;
+  let generation = 1;
+  let gitCommits = 1;
+  let isCompressed = false;
+  let clockInterval = null;
+  let pulseMs = 1200;
+  const fossils = [];
+
+  const matrixEl = document.getElementById('memory-matrix');
+  const streamEl = document.getElementById('syscall-stream');
+  const hexDumpEl = document.getElementById('hex-dump');
+  const watSourceEl = document.getElementById('wat-source');
+  const fossilListEl = document.getElementById('fossil-list');
+  const dnaRibbonEl = document.getElementById('dna-ribbon');
+
+  function initMatrix() {
+    matrixEl.innerHTML = '';
+    for (let i = 0; i < 256; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.id = `m-${i}`;
+      matrixEl.appendChild(cell);
+    }
+  }
+
+  function encodeSliceTo2BitDNA(start, end) {
+    let out = '';
+    for (let i = start; i < end; i++) {
+      const b = memView[i];
+      out += DNA_MAP[(b >> 6) & 3] + DNA_MAP[(b >> 4) & 3] + DNA_MAP[(b >> 2) & 3] + DNA_MAP[b & 3] + ' ';
+    }
+    return out;
+  }
+
+  function computeEntropy() {
+    const freq = new Array(256).fill(0);
+    const len = 160;
+    for (let i = 0x20; i < 0xC0; i++) freq[memView[i]]++;
+    let entropy = 0;
+    for (let i = 0; i < 256; i++) {
+      if (freq[i] > 0) {
+        const p = freq[i] / len;
+        entropy -= p * Math.log2(p);
+      }
+    }
+    return entropy.toFixed(2);
+  }
+
+  function renderMemoryViewport() {
+    for (let i = 0; i < 256; i++) {
+      const val = memView[i];
+      const cell = document.getElementById(`m-${i}`);
+      cell.textContent = val.toString(16).padStart(2, '0').toUpperCase();
+      if (i < 0x10) cell.className = 'cell k-ring';
+      else if (i < 0x20) cell.className = 'cell inode';
+      else if (i < 0xC0) {
+        if (val === 0) cell.className = 'cell';
+        else if (val >= 0x80) cell.className = 'cell fossil-fs';
+        else cell.className = 'cell active-fs';
+      } else cell.className = val > 0 ? 'cell wasm-bin' : 'cell';
+    }
+    document.getElementById('t-entropy').textContent = `${computeEntropy()} bits/B`;
+    dnaRibbonEl.textContent = `2-BIT DNA (0x20..0x30): ${encodeSliceTo2BitDNA(0x20, 0x30)}`;
+  }
+
+  function logSyscall(sysNo, sysName, flags, addr, desc) {
+    const row = document.createElement('div');
+    row.className = 'trace-row';
+    const ts = (performance.now() / 1000).toFixed(4).padStart(8, '0');
+    row.innerHTML = `<span class="t-time">[${ts}]</span> <span class="t-pid">pid=1</span> <span class="t-sys">${sysName}(${sysNo})</span> flags=<span class="t-flag">${flags}</span> @<span class="t-addr">0x${addr.toString(16).padStart(4, '0')}</span> &raquo; ${desc}`;
+    streamEl.prepend(row);
+    if (streamEl.children.length > 80) streamEl.removeChild(streamEl.lastChild);
+  }
+
+  async function triggerGitAutoSave(reason) {
+    gitCommits++;
+    document.getElementById('t-commits').textContent = `${gitCommits} (Auto-Saved)`;
+    logSyscall(335, 'sys_git_autosave', 'GIT_ADD|GIT_COMMIT|GIT_PUSH', 0x0010,
+      `Committed Gen ${generation} (${reason}) + fraymus.dna to Git [Architect: Vaughn D. Scott]`);
+    try {
+      const res = await fetch('http://localhost:8080/api/git-sync', {
+        method: 'POST',
+        body: reason
+      });
+      if (res.ok) {
+        const data = await res.json();
+        document.getElementById('git-badge').textContent = `AUTO-GIT: SYNCED GEN ${data.generation}`;
+      }
+    } catch (_) {
+      // Local standalone mode active; logged in syscall ledger
+    }
+  }
+
+  function archiveFossil(reason, xorKey, stepAdd) {
+    if (!currentBinary) return;
+    const snapshotMem = new Uint8Array(256);
+    snapshotMem.set(memView.subarray(0, 256));
+    fossils.unshift({
+      gen: generation,
+      timestamp: (performance.now() / 1000).toFixed(2),
+      reason, xorKey, stepAdd,
+      binary: new Uint8Array(currentBinary),
+      memSnapshot: snapshotMem
+    });
+    document.getElementById('fossil-count').textContent = `${fossils.length} SAVED`;
+    renderFossils();
+  }
+
+  function renderFossils() {
+    fossilListEl.innerHTML = '';
+    fossils.forEach((f, idx) => {
+      const card = document.createElement('div');
+      card.className = 'fossil-card';
+      card.innerHTML = `<div><span>Fossil Gen ${f.gen}.0</span> (${f.binary.length}B)<br><small style="color:#6c7d9c">Key: 0x${f.xorKey.toString(16).toUpperCase()} | ${f.reason}</small></div><button onclick="Ouroboros.restoreFossil(${idx})">Restore</button>`;
+      fossilListEl.appendChild(card);
+    });
+  }
+
+  async function loadAndInstantiateKernel(xorKey, stepAdd, syscallId = 56, isRestore = false) {
+    const wasmBytes = WasmJITAssembler.compileAgenticKernel(xorKey, stepAdd, syscallId);
+    currentBinary = wasmBytes;
+    memView.fill(0, 0xC0, 0x100);
+    for (let i = 0; i < Math.min(wasmBytes.length, 64); i++) memView[0xC0 + i] = wasmBytes[i];
+    hexDumpEl.textContent = Array.from(wasmBytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+    const importObject = {
+      kernel: {
+        fs_mem: sharedMemory,
+        sys_trap: (sysNo, pulseTick, mountAddr) => {
+          memView[0x10] = generation;
+          memView[0x11] = isCompressed ? 0xFF : 0x01;
+          memView[0x12] = wasmBytes.length;
+          if (isCompressed) compressMountNamespace();
+          else if (pulseTick % 2 === 0) {
+            logSyscall(sysNo, 'sys_clone_pulse', 'CLONE_NEWPID|DNA_SYNC', mountAddr,
+              `WASM Gen ${generation} mutated active blocks [Key=0x${xorKey.toString(16).toUpperCase()}]`);
+          }
+          renderMemoryViewport();
+        }
+      }
+    };
+    const { instance } = await WebAssembly.instantiate(wasmBytes, importObject);
+    currentInstance = instance;
+    if (!isRestore) {
+      logSyscall(322, 'sys_execveat', 'AT_EMPTY_PATH|JIT_WASM', 0x00C0,
+        `Assembled & mounted ${wasmBytes.length}B WASM kernel into isolated namespace`);
+    }
+    renderMemoryViewport();
+  }
+
+  function compressMountNamespace() {
+    let checksum = 0;
+    for (let i = 0x20; i < 0x70; i++) {
+      checksum = (checksum + memView[i]) & 0xFF;
+      if (i % 2 === 0) {
+        const target = 0x90 + ((i - 0x20) >> 1);
+        memView[target] = ((memView[i] ^ memView[i + 1]) | 0x80);
+      }
+      memView[i] = 0;
+    }
+    memView[0x13] = checksum;
+    logSyscall(165, 'sys_mount', 'MS_REMOUNT|FS_COMPRESS', 0x0090,
+      `Self-compressed active blocks into high-density segment [CRC=0x${checksum.toString(16).toUpperCase()}]`);
+  }
+
+  function startClock(ms) {
+    if (clockInterval) clearInterval(clockInterval);
+    pulseMs = ms;
+    document.documentElement.style.setProperty('--pulse-speed', `${(ms / 1000).toFixed(2)}s`);
+    clockInterval = setInterval(() => {
+      tick++;
+      document.getElementById('t-tick').textContent = tick;
+      if (currentInstance && currentInstance.exports.pulse) currentInstance.exports.pulse(tick);
+    }, pulseMs);
+  }
+
+  return {
+    boot: async () => {
+      initMatrix();
+      logSyscall(56, 'sys_clone', 'CLONE_NEWPID|CLONE_NEWNS|CLONE_VM', 0x0000,
+        'Ouroboros 120B Container initialized for Architect Vaughn D. Scott');
+      memView[0x10] = 0x01;
+      for (let i = 0x20; i < 0x60; i++) memView[i] = ((i * 13) % 110) + 5;
+      await loadAndInstantiateKernel(0x2B, 0x05, 56);
+      startClock(1200);
+    },
+    injectSelfExtractingArchive: () => {
+      const seed = Math.floor(Math.random() * 90) + 10;
+      for (let i = 0x70; i < 0xB8; i++) memView[i] = ((seed * i) % 120) + 2;
+      logSyscall(319, 'sys_memfd_create', 'MFD_CLOEXEC|2BIT_DNA', 0x0070,
+        `Extracted 72-byte 2-bit DNA payload into Mount NS [Seed=0x${seed.toString(16).toUpperCase()}]`);
+      renderMemoryViewport();
+      triggerGitAutoSave(`DNA_PAYLOAD_SEED_0x${seed.toString(16).toUpperCase()}`);
+    },
+    forceCompressToggle: () => {
+      isCompressed = !isCompressed;
+      if (isCompressed) {
+        document.documentElement.style.setProperty('--core-color', '#b84dff');
+        compressMountNamespace();
+      } else {
+        document.documentElement.style.setProperty('--core-color', '#00ffcc');
+        for (let i = 0x90; i < 0xB8; i++) {
+          const val = memView[i] & 0x7F;
+          const base = 0x20 + ((i - 0x90) * 2);
+          memView[base] = (val + 7) & 0x7F || 0x11;
+          memView[base + 1] = (val ^ 0x3C) & 0x7F || 0x22;
+          memView[i] = 0;
+        }
+        logSyscall(165, 'sys_mount', 'CLONE_NEWNS|FS_EXPAND', 0x0020,
+          'Decompressed Fossil blocks back into Active execution space');
+      }
+      renderMemoryViewport();
+    },
+    mutateEngine: async () => {
+      const newXor = Math.floor(Math.random() * 200) + 15;
+      const newStep = Math.floor(Math.random() * 19) + 1;
+      archiveFossil('RSI Thermal Mutation', newXor, newStep);
+      generation++;
+      document.getElementById('orb-core').textContent = `GEN ${generation}`;
+      watSourceEl.value = `;; FRAYNIX-DREAMER 120B SELF-HEALING KERNEL (GEN ${generation}.0)\n;; Architect: Vaughn D. Scott | XOR=0x${newXor.toString(16).toUpperCase()}, STEP=0x${newStep.toString(16).toUpperCase()}\n(module\n  (import "kernel" "sys_trap" (func $trap (param i32 i32 i32)))\n  (import "kernel" "fs_mem" (memory 1))\n  (func (export "pulse") (param $tick i32)\n    (i32.store (i32.const 0) (local.get $tick))\n    (call $mutate_fs (i32.const 0x${newXor.toString(16).toUpperCase()}) (i32.const 0x${newStep.toString(16).toUpperCase()}))\n    (call $trap (i32.const 56) (local.get $tick) (i32.const 32))\n  )\n)`;
+      await loadAndInstantiateKernel(newXor, newStep, 56);
+      const nextSpeed = Math.max(300, pulseMs - 140);
+      startClock(nextSpeed);
+      logSyscall(101, 'sys_ptrace', 'PTRACE_POKETEXT|RSI_EVOLVE', 0x00C0,
+        `Hot-swapped Gen ${generation} WASM module! Clock accelerated to ${nextSpeed}ms`);
+      await triggerGitAutoSave(`RSI_WASM_MUTATION_GEN_${generation}`);
+    },
+    compileCustomDSL: async () => {
+      const src = watSourceEl.value;
+      const matches = [...src.matchAll(/0x([0-9a-fA-F]+)/g)].map(m => parseInt(m[1], 16));
+      const customXor = matches[0] || 0x5A;
+      const customStep = matches[1] || 0x09;
+      archiveFossil('Manual WAT Recompile', customXor, customStep);
+      generation++;
+      document.getElementById('orb-core').textContent = `GEN ${generation}`;
+      await loadAndInstantiateKernel(customXor, customStep, 56);
+      logSyscall(59, 'sys_execve', 'WASM_JIT_ASSEMBLE', 0x00C0,
+        `Compiled user WAT DSL -> Gen ${generation} [XOR=0x${customXor.toString(16).toUpperCase()}]`);
+      await triggerGitAutoSave(`CUSTOM_WAT_DSL_GEN_${generation}`);
+    },
+    injectFault: async () => {
+      logSyscall(11, 'SIGSEGV', 'SECCOMP_RET_TRAP|OOB_WRITE', 0xFFFF,
+        'CRITICAL: Memory corruption detected! Triggering autonomous Fossil Self-Healing...');
+      document.getElementById('status-badge').textContent = 'SELF-HEALING';
+      document.documentElement.style.setProperty('--core-color', '#ff4d79');
+      for (let i = 0x20; i < 0x90; i++) memView[i] = 0xFF;
+      renderMemoryViewport();
+      setTimeout(async () => {
+        if (fossils.length > 0) await Ouroboros.restoreFossil(0);
+        else await loadAndInstantiateKernel(0x2B, 0x05, 56, true);
+        document.getElementById('status-badge').textContent = 'HEALED';
+        document.documentElement.style.setProperty('--core-color', '#00ffcc');
+        await triggerGitAutoSave(`SELF_HEALED_FROM_SIGSEGV_GEN_${generation}`);
+      }, 850);
+    },
+    restoreFossil: async (idx) => {
+      const f = fossils[idx];
+      if (!f) return;
+      memView.set(f.memSnapshot, 0);
+      generation = f.gen;
+      document.getElementById('orb-core').textContent = `GEN ${generation}`;
+      await loadAndInstantiateKernel(f.xorKey, f.stepAdd, 56, true);
+      logSyscall(202, 'sys_futex_restore', 'FOSSIL_ROLLBACK', 0x0000,
+        `Restored Temporal Archive Fossil [Gen ${f.gen}.0] into Mount Namespace`);
+      renderMemoryViewport();
+    },
+    triggerGitAutoSave
+  };
+})();
+Ouroboros.boot();
+</script>
+
+<script>
+// ── Dreamer Chat v2: grid-docked + dream-file explorer (bridge to daemon :8080) ──
+const DreamerChat = (() => {
+  const API = 'http://localhost:8080';
+  function el(id) { return document.getElementById(id); }
+  function add(kind, text) {
+    const d = document.createElement('div');
+    d.className = 'dream-msg ' + kind;
+    d.textContent = text;
+    const t = el('dream-transcript');
+    t.appendChild(d);
+    t.scrollTop = t.scrollHeight;
+  }
+  async function send() {
+    const input = el('dream-input');
+    const text = (input.value || '').trim();
+    if (!text) return;
+    add('user', text);
+    input.value = '';
+    const btn = el('dream-send');
+    btn.disabled = true;
+    el('dream-badge').textContent = 'SYNTHESIZING...';
+    try {
+      const res = await fetch(API + '/api/dream', { method: 'POST', body: text });
+      const data = await res.json();
+      add('ai', (data && data.response) ? data.response : '(empty synthesis — daemon returned nothing)');
+    } catch (e) {
+      add('sys', 'DAEMON UNREACHABLE @ :8080 (' + e.message + ')');
+    }
+    btn.disabled = false;
+    el('dream-badge').textContent = 'GPT-OSS-120B @ CLOUD';
+    input.focus();
+  }
+  function toggle() { el('dream-dock').classList.toggle('collapsed'); }
+  function toggleFiles() {
+    const f = el('dream-files');
+    const show = f.style.display === 'none' || !f.style.display;
+    f.style.display = show ? 'flex' : 'none';
+    if (show) loadFiles();
+  }
+  async function loadFiles() {
+    const box = el('dream-files');
+    box.innerHTML = '<div class="dream-file-item">...</div>';
+    try {
+      const res = await fetch(API + '/api/files');
+      const data = await res.json();
+      box.innerHTML = '';
+      (data.files || []).forEach(f => {
+        const d = document.createElement('div');
+        d.className = 'dream-file-item' + (f.name === 'INDEX.md' ? ' idx' : '');
+        d.textContent = f.name;
+        d.title = f.name + ' (' + f.size + 'B)';
+        d.onclick = () => openFile(f.name);
+        box.appendChild(d);
+      });
+      if (!box.children.length) box.innerHTML = '<div class="dream-file-item">no dreams yet</div>';
+    } catch (e) {
+      box.innerHTML = '<div class="dream-file-item" style="color:var(--accent-flag)">daemon offline</div>';
+    }
+  }
+  async function openFile(name) {
+    try {
+      const res = await fetch(API + '/api/file?name=' + encodeURIComponent(name));
+      const data = await res.json();
+      add('sys', 'FILE ▸ ' + name);
+      add('ai', (data.content || '(unreadable)').slice(0, 4000));
+    } catch (e) { add('sys', 'READ FAILED: ' + e.message); }
+  }
+  async function action(kind) {
+    const label = {verify: '/api/verify — positive + negative control + key parity',
+                   selftest: '/api/selftest — measured agent self-check',
+                   recover: '/api/recover — state-seek: self-heal + git restore + bridge probe'}[kind];
+    add('sys', 'RUNNING ' + label + ' …');
+    try {
+      const res = await fetch(API + '/api/' + kind);
+      const data = await res.json();
+      add('ai', kind.toUpperCase() + ':\n' + JSON.stringify(data, null, 2).slice(0, 2500));
+      if (kind === 'recover' || kind === 'selftest') refreshStatus(data);
+    } catch (e) {
+      add('sys', kind.toUpperCase() + ' FAILED: ' + e.message);
+    }
+  }
+  async function refreshStatus(extra) {
+    try {
+      const s = await (await fetch(API + '/api/status')).json();
+      const tb = document.getElementById('tier-badge');
+      if (tb) tb.textContent = 'TIER: ' + s.dreamerModel.replace('fraynix-dreamer-ultimate:', '').toUpperCase() + ' | GEN ' + s.generation + ' | x=' + s.continuity;
+      add('sys', 'DAEMON LIVE — Gen ' + s.generation + ' | continuity ' + s.continuity + ' | tier ' + s.dreamerModel);
+    } catch (e) { add('sys', 'status refresh failed: ' + e.message); }
+  }
+  refreshStatus();
+  return { send, toggle, toggleFiles, action };
+})();
+</script>
+</body>
+</html>

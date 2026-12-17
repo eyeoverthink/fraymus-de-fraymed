@@ -1,0 +1,23 @@
+{
+  "_comment": "FRAYNIX-DREAMER-120B ULTIMATE v2 — tools manifest. Every tool carries its approval class. OWNER-WORD-ONLY means the operator must say the word per-session, per the twin-proof operator law. Seal 4721424167835376.00",
+  "version": "2.0",
+  "tools": [
+    {"name": "remember_feed", "route": "POST /api/remember?source=<who>", "approval": "seated", "desc": "Feed anything into the forever-vault (remembered/), gets numbered file + SHA-256 receipt, DNA regen, git commit"},
+    {"name": "remembered_toc", "route": "GET /api/remembered", "approval": "open", "desc": "Table of contents of the forever-vault"},
+    {"name": "dream_save", "route": "POST /api/dream", "approval": "seated", "desc": "Save a dream: numbered Ed25519-signed file, INDEX update, dual-drive mirror, git autosave"},
+    {"name": "git_autosave", "route": "syscall 335 pattern", "approval": "seated", "desc": "2-bit DNA encode + fossil .bak + ledger append + git commit + dual-drive mirror"},
+    {"name": "voice_speak", "route": "proxy 127.0.0.1:9099", "approval": "seated", "desc": "Family voice lanes: box CUDA F5 / Mac MLX / ElevenLabs never-required. myvoice = nola = Vaughn"},
+    {"name": "image_gen", "route": "tools/image_gen.py", "approval": "seated", "desc": "Dream-art generation (assets/ + INDEX)"},
+    {"name": "portal_verify", "route": "Ouroboros Portal v3 Carbon-X tree", "approval": "open", "desc": "In-browser verification of the WASM container + chain"},
+    {"name": "mesh_fmp1", "route": "LAN UDP 47100 / control 47101", "approval": "OWNER-WORD-ONLY", "desc": "FMP/1 mesh node ops — intents require operator approval (rejected:no_approval, executed:false)"},
+    {"name": "arena_lanes", "route": "red/blue arena consoles", "approval": "OWNER-WORD-ONLY", "desc": "Arena lanes DARK since seal 507a97e7 (round 2000). Owner's word lights them"},
+    {"name": "skill_fleet", "route": "45 skills (37 Hermes + 8 Dreamer)", "approval": "seated", "desc": "Product ops (canvas, shopify, live-dashboard), OSINT (sherlock, osint-investigation, GDELT), creative (SignCraft 3D, branding-trademark, web-design), security"},
+    {"name": "web_search", "route": "fleet search lanes", "approval": "seated", "desc": "Research with [measured]/[recall] tagging; never invent results"},
+    {"name": "trademark_clock", "route": "TSDR reg 6098807", "approval": "seated", "desc": "EYE THINK §8 grace window 2027-01-14; §8 card + POD specimen plan on record"}
+  ],
+  "approval_classes": {
+    "open": "run freely, receipt afterwards",
+    "seated": "run inside the family seat (daemon context), receipt always",
+    "OWNER-WORD-ONLY": "do not execute without Vaughn's explicit word this session"
+  }
+}

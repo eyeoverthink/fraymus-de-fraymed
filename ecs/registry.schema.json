@@ -1,0 +1,508 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fraynix.eyeoverthink.com/schemas/ecs-registry.schema.json",
+  "title": "FraynixEcsRegistry",
+  "description": "Concrete type-safe JSON Schema for 'ecs/registry.json' integrating three distinct data layers: 1) ECS Component Definition, 2) MCP Tool Manifest, and 3) Ed25519 Cryptographic Verification.",
+  "type": "object",
+  "required": [
+    "schema",
+    "author",
+    "seats",
+    "entities",
+    "councils"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "format": "uri",
+      "description": "JSON Schema URI reference for validation and tooling autocompletion."
+    },
+    "schema": {
+      "type": "string",
+      "enum": [
+        "fraynix-ecs/v1",
+        "fraynix-ecs/v2"
+      ],
+      "description": "Protocol schema version identifier for FRAYNIX ECS."
+    },
+    "author": {
+      "type": "string",
+      "description": "Architect / sovereign owner identity string."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v?[0-9]+\\.[0-9]+(\\.[0-9]+)?(-[a-zA-Z0-9_.]+)?$",
+      "description": "Semantic release version of the registry specification."
+    },
+    "description": {
+      "type": "string",
+      "description": "High-level summary of the registry, agent ecosystem, or workspace."
+    },
+    "seats": {
+      "type": "object",
+      "description": "Physical, API, or browser execution seats available to agent entities.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-zA-Z0-9_-]+$": {
+          "$ref": "#/$defs/SeatDefinition"
+        }
+      }
+    },
+    "entities": {
+      "type": "object",
+      "description": "Agent, tool, guest, or system entities registered within the world state.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^fx-[a-zA-Z0-9_-]+$": {
+          "$ref": "#/$defs/EntityDefinition"
+        }
+      }
+    },
+    "councils": {
+      "type": "object",
+      "description": "Multi-agent deliberative councils and quorum voting gates.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-zA-Z0-9_-]+$": {
+          "$ref": "#/$defs/CouncilDefinition"
+        }
+      }
+    },
+    "components": {
+      "type": "object",
+      "description": "### Layer 1: ECS Component Definitions specifying pure state schemas, tiers, and bitmasks.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[A-Z][a-zA-Z0-9]+Component$": {
+          "$ref": "#/$defs/EcsComponentDefinition"
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "description": "### Layer 2: MCP Tool Manifests exposing callable tools to Claude, Grok, Copilot, and Cursor.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-zA-Z0-9_-]+$": {
+          "$ref": "#/$defs/McpToolManifest"
+        }
+      }
+    },
+    "verification": {
+      "$ref": "#/$defs/CryptographicVerification",
+      "description": "### Layer 3: Cryptographic Verification section holding the Ed25519 receipt."
+    }
+  },
+  "$defs": {
+    "SeatDefinition": {
+      "type": "object",
+      "description": "Execution harness seat definition.",
+      "required": [
+        "mode",
+        "status"
+      ],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": [
+            "api_or_browser",
+            "api",
+            "browser",
+            "copilot",
+            "cli",
+            "stdio",
+            "local_ollama"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "idle",
+            "busy",
+            "deliberating",
+            "voting",
+            "disabled",
+            "error"
+          ]
+        },
+        "env_key": {
+          "type": "string",
+          "description": "Environment variable name containing the seat API secret."
+        },
+        "browser_profile": {
+          "type": "string",
+          "description": "Relative filesystem path to persistent browser user data directory."
+        },
+        "copilot_model": {
+          "type": "string",
+          "description": "Model selector for Copilot CLI seats."
+        },
+        "rate_limit_rpm": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum allowed requests per minute for this seat."
+        }
+      }
+    },
+    "EntityDefinition": {
+      "type": "object",
+      "description": "Registered ECS Entity with attached component states.",
+      "required": [
+        "name",
+        "type",
+        "components"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "tool",
+            "guest",
+            "system",
+            "council_lead"
+          ]
+        },
+        "introduced": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "components": {
+          "type": "object",
+          "description": "Map of component class names to component state objects.",
+          "patternProperties": {
+            "^[A-Z][a-zA-Z0-9]+Component$": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    },
+    "CouncilDefinition": {
+      "type": "object",
+      "description": "Quorum-gated deliberation council.",
+      "required": [
+        "name",
+        "members",
+        "quorum"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^fx-[a-zA-Z0-9_-]+$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "quorum": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "purpose": {
+          "type": "string"
+        }
+      }
+    },
+    "EcsComponentDefinition": {
+      "type": "object",
+      "description": "### 1. ECS Component Definition: Fields for component identity, schema version, and data structure.",
+      "required": [
+        "component_id",
+        "name",
+        "schema_version",
+        "tier",
+        "bitmask",
+        "data_structure"
+      ],
+      "properties": {
+        "component_id": {
+          "type": "string",
+          "pattern": "^(comp-[0-9a-zA-Z_-]+|[a-zA-Z0-9_.-]+)$",
+          "description": "Globally unique identifier for this ECS component type."
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Z][a-zA-Z0-9]+Component$",
+          "description": "Canonical PascalCase class name of the ECS component."
+        },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^v?[0-9]+\\.[0-9]+(\\.[0-9]+)?(-[a-zA-Z0-9_.]+)?$",
+          "description": "Semantic schema version of this component's state format."
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "1_COGNITIVE_SUBSTRATE",
+            "2_EMOTION_AND_EMPATHY",
+            "3_SHARED_MEMORY_AND_HARVEST",
+            "4_WORLD_CLASS_ENTERPRISE",
+            "5_DEMOGRAPHIC_CULTURE",
+            "6_CINEMA_AND_SPATIAL",
+            "7_LONGEVITY_AND_MEGACHAIN",
+            "8_FRAYMUS_OS_DESKTOP",
+            "9_ADVANCED_SOVEREIGN",
+            "10_STUDIO_HYPERDRIVE",
+            "11_DISCOVERY_AND_PLAYBOOK"
+          ],
+          "description": "Functional tier in DE-FRAYMED 11-tier matrix."
+        },
+        "bitmask": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "64-bit integer bitmask (1 << N) for O(1) query matching in the ECS EntityManager."
+        },
+        "category": {
+          "type": "string",
+          "description": "Subsystem classification (e.g. Identity, Affect, Storage, Studio, Discovery)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Human and LLM readable documentation of what state this component encapsulates."
+        },
+        "data_structure": {
+          "type": "object",
+          "description": "Type-safe JSON Schema specifying the pure state data fields, types, and constraints.",
+          "required": [
+            "type",
+            "properties"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "object"
+            },
+            "properties": {
+              "type": "object"
+            },
+            "required": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
+        },
+        "mutability": {
+          "type": "string",
+          "enum": [
+            "mutable",
+            "immutable",
+            "append_only"
+          ],
+          "default": "mutable",
+          "description": "Lifecycle mutation policy: mutable state, immutable receipt, or append-only log."
+        },
+        "persistence": {
+          "type": "string",
+          "enum": [
+            "memory",
+            "ledger",
+            "sqlite",
+            "disk_fs",
+            "ephemeral"
+          ],
+          "default": "memory",
+          "description": "Primary backing store for component state."
+        }
+      }
+    },
+    "McpToolManifest": {
+      "type": "object",
+      "description": "### 2. MCP Tool Manifest: Standard Model Context Protocol capabilities including name, description, and input schema requirements.",
+      "required": [
+        "name",
+        "description",
+        "input_schema"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$",
+          "description": "Standard MCP tool identifier exposed to external agent clients."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "description": "Clear functional description of tool purpose and LLM calling protocol."
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^v?[0-9]+\\.[0-9]+(\\.[0-9]+)?$",
+          "description": "Semantic version of the tool handler."
+        },
+        "execution_mode": {
+          "type": "string",
+          "enum": [
+            "local_sync",
+            "local_async",
+            "stdio",
+            "container",
+            "http_sse"
+          ],
+          "default": "local_sync",
+          "description": "Transport or execution harness for tool invocation."
+        },
+        "input_schema": {
+          "type": "object",
+          "description": "Type-safe JSON Schema defining tool arguments.",
+          "required": [
+            "type",
+            "properties"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "object"
+            },
+            "properties": {
+              "type": "object"
+            },
+            "required": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          }
+        },
+        "output_schema": {
+          "type": "object",
+          "description": "Type-safe JSON Schema defining tool return format.",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "properties": {
+              "type": "object"
+            }
+          }
+        },
+        "required_components": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Component classes required on target entity for tool to execute."
+        },
+        "emitted_components": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Component classes created or mutated as a result of tool execution."
+        },
+        "receipt_required": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether execution must emit an immutable cryptographically signed SHA-256 / Ed25519 receipt."
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 600000,
+          "default": 30000,
+          "description": "Execution timeout in milliseconds."
+        }
+      }
+    },
+    "CryptographicVerification": {
+      "type": "object",
+      "description": "### 3. Cryptographic Verification: Dedicated section for an Ed25519 receipt, including fields for signature, public key, and timestamp.",
+      "required": [
+        "signature",
+        "public_key",
+        "timestamp",
+        "payload_sha256",
+        "algorithm"
+      ],
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "enum": [
+            "Ed25519",
+            "Ed25519-SHA512"
+          ],
+          "default": "Ed25519",
+          "description": "Asymmetric digital signature algorithm per RFC 8032."
+        },
+        "canonicalization": {
+          "type": "string",
+          "enum": [
+            "RFC-8785",
+            "RFC-8785-JCS",
+            "none"
+          ],
+          "default": "RFC-8785-JCS",
+          "description": "Deterministic JSON canonicalization scheme applied prior to hashing per RFC 8785."
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{128}$",
+          "description": "128-hex character (64-byte) Ed25519 digital signature of canonical registry payload."
+        },
+        "public_key": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "description": "64-hex character (32-byte) Ed25519 public key of the signing agent entity."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO-8601 UTC timestamp when receipt was generated and signed."
+        },
+        "payload_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "description": "SHA-256 digest (64 hex characters) of canonical RFC 8785 JCS payload excluding verification block."
+        },
+        "signer_entity_id": {
+          "type": "string",
+          "pattern": "^fx-[a-zA-Z0-9_-]+$",
+          "description": "Entity ID of the signer (e.g. fx-fc1e-8d56-e3ea-0dca)."
+        },
+        "key_fingerprint": {
+          "type": "string",
+          "description": "Local key identifier, label, or path (e.g. tools/identity/pub.txt)."
+        },
+        "previous_receipt_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$",
+          "description": "SHA-256 hash of previous receipt in chain, or 64 zeroes for genesis."
+        },
+        "chain_index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Monotonically increasing sequence number in CognitiveEventLedger."
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "pending",
+            "revoked",
+            "invalid"
+          ],
+          "default": "verified",
+          "description": "Current verification state as evaluated by cryptographic verifier."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+roundtrip=true
+[STATE_SEEK] boot recovery check: restored 0
+[V13 LISTENER] spawned on the doorbell port (ring -> wake_check)
+? [F:\ DRIVE DETECTED] Scanning F:\ for gpt-oss-120b weights...
+?? [RECALL] Using Ollama model tag 'gpt-oss:120b' (Set OLLAMA_MODELS=F:\ollama\models)
+PLASMID_OK files=8 strand=108936
+{"plasmidRecover":{"strand_intact":true,"restored":0,"already_intact":8,"failed":0,"restored_files":""}}
+{"plasmidRecover":{"strand_intact":true,"restored":8,"already_intact":0,"failed":0,"restored_files":"tools/identity/pub.txt,tools/identity/number.txt,dreams/INDEX.md,dreams/INDEX.md.sig,FRAYNIX-DREAMER-120B.Modelfile,MANIFEST.json,dreams/0019-dreamer-create-file-for-your-own-files-system-so.md,dreams/0019-dreamer-create-file-for-your-own-files-system-so.md.sig"}}

@@ -1,0 +1,12 @@
+{
+  "name": "FRAYNIX-DREAMER-120B",
+  "built": "2026-12-17T20:21:34.601575800Z",
+  "identity": "fx-fc1e-8d56-e3ea-0dca",
+  "artifacts": {
+    "fraymus.dna": {"bytes": 1389, "sha256": "79bc4a27e4bd69ec28b75ff5fc31fcd1ce71ffb62e8fbe27720ea3e41f95eedd"},
+    "dreams/INDEX.md": {"bytes": 2808, "sha256": "f94c2810407f19580590693f60cae268b28e315b194cbdf4540e2d3a14b53d8b"},
+    "Fraymus_Ouroborus_120B_Portal_v3.html": {"bytes": 466805, "sha256": "37a9c6c90d779100dac8d3416f87e39b626d25099f595cd537108374e25350f5"},
+    "FRAYNIX-DREAMER-120B.Modelfile": {"bytes": 7451, "sha256": "088c2de827892d45760810f736f281d511a24095147f8c49cc895e9ac17e4bd9"},
+    "dreams/0001-dreamer-first-archived-dream-in-one-sentence-wha.md": {"bytes": 424, "sha256": "daa6bf0fc1433b906b376337c243b77c16f8f5effb86ab673320f5fbcac08279"}
+  }
+}

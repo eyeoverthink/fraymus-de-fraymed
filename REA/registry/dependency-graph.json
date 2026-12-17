@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "nodes": {
+    "test.mcp.component": {
+      "active_version": "1.0.0",
+      "dependencies": []
+    }
+  },
+  "edges": [],
+  "cycles_detected": [],
+  "updated_at": "2026-12-12T07:47:41.080146+00:00"
+}

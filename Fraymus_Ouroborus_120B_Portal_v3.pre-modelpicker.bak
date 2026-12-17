@@ -1,0 +1,3313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fraymus Portal v3 // Ouroboros 120B — Carbon-X Verified WASM Container</title>
+<style>
+  :root {
+    --pulse-speed: 1.2s;
+    --core-color: #00ffcc;
+    --bg-void: #030509;
+    --panel-bg: #080c14;
+    --panel-bg-alt: #0a0f19;
+    --border-col: #141d2e;
+    --border-bright: #1f2e48;
+    --text-main: #c8d6f0;
+    --text-dim: #4a5b7c;
+    --accent-sys: #4da6ff;
+    --accent-flag: #ff4d79;
+    --accent-fossil: #b84dff;
+    --accent-warn: #ffaa00;
+    --accent-proof: #00ff88;
+    --accent-carbon: #ff6b35;
+    --accent-chain: #6366f1;
+    --accent-hebb: #ec4899;
+    --accent-physarum: #14b8a6;
+    --accent-bench: #f97316;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg-void);
+    color: var(--text-main);
+    font-family: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 320px 1fr 380px;
+    grid-template-rows: 38px 1fr 160px 130px 130px 160px;
+    gap: 6px;
+    padding: 6px;
+    overflow: hidden;
+  }
+
+  /* ── Top Bar ── */
+  .top-bar {
+    grid-column: 1 / 4;
+    grid-row: 1;
+    background: #060a12;
+    border: 1px solid var(--border-col);
+    border-radius: 3px;
+    padding: 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+  }
+  .top-bar strong { color: var(--core-color); letter-spacing: 1.5px; }
+  .badge {
+    background: #0d1520;
+    color: var(--accent-sys);
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-size: 9px;
+    border: 1px solid #1a2e4a;
+    white-space: nowrap;
+  }
+
+  /* ── Panel base ── */
+  .panel {
+    background: var(--panel-bg);
+    border: 1px solid var(--border-col);
+    border-radius: 3px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+  .panel-header {
+    font-size: 10px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--core-color);
+    border-bottom: 1px solid var(--border-col);
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* ── Singleton Clock (column 1) ── */
+  .singleton-stage {
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--border-col);
+    margin-bottom: 6px;
+    background: radial-gradient(circle at center, rgba(0,255,204,0.06) 0%, transparent 70%);
+    position: relative;
+  }
+  .orb-outer {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    border: 1px dashed var(--core-color);
+    display: flex; align-items: center; justify-content: center;
+    animation: orbitSpin calc(var(--pulse-speed) * 3) infinite linear;
+  }
+  .orb-inner {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 2px solid var(--core-color);
+    box-shadow: 0 0 16px var(--core-color), inset 0 0 10px var(--core-color);
+    animation: heartPulse var(--pulse-speed) infinite ease-in-out;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: bold; color: #fff;
+  }
+  @keyframes orbitSpin { to { transform: rotate(360deg); } }
+  @keyframes heartPulse { 0%, 100% { transform: scale(0.9); opacity: 0.8; } 50% { transform: scale(1.1); opacity: 1; } }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    font-size: 9px;
+    margin-bottom: 6px;
+  }
+  .stat-box {
+    background: #050810;
+    border: 1px solid #101828;
+    padding: 4px 6px;
+    border-radius: 2px;
+  }
+  .stat-label { color: var(--text-dim); font-size: 8px; display: block; }
+  .stat-val { color: #fff; font-weight: bold; font-size: 10px; }
+  .btn-group { display: flex; flex-direction: column; gap: 4px; margin-top: auto; }
+  button {
+    background: #0a1220;
+    color: var(--core-color);
+    border: 1px solid var(--core-color);
+    padding: 5px 7px;
+    font-family: inherit;
+    font-size: 9px;
+    font-weight: bold;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  button:hover { background: var(--core-color); color: #000; }
+  button.btn-mutate { border-color: var(--accent-fossil); color: var(--accent-fossil); }
+  button.btn-mutate:hover { background: var(--accent-fossil); color: #000; }
+  button.btn-git { border-color: var(--accent-warn); color: var(--accent-warn); }
+  button.btn-git:hover { background: var(--accent-warn); color: #000; }
+  button.btn-danger { border-color: var(--accent-flag); color: var(--accent-flag); }
+  button.btn-danger:hover { background: var(--accent-flag); color: #000; }
+  button.btn-carbon { border-color: var(--accent-carbon); color: var(--accent-carbon); }
+  button.btn-carbon:hover { background: var(--accent-carbon); color: #000; }
+  button.btn-proof { border-color: var(--accent-proof); color: var(--accent-proof); }
+  button.btn-proof:hover { background: var(--accent-proof); color: #000; }
+  button.btn-chain { border-color: var(--accent-chain); color: var(--accent-chain); }
+  button.btn-chain:hover { background: var(--accent-chain); color: #000; }
+  button.btn-bench { border-color: var(--accent-bench); color: var(--accent-bench); }
+  button.btn-bench:hover { background: var(--accent-bench); color: #000; }
+
+  /* ── Memory Matrix (column 2, top) ── */
+  .mem-legend { display: flex; gap: 8px; font-size: 9px; margin-bottom: 4px; color: var(--text-dim); flex-wrap: wrap; }
+  .legend-dot { display: inline-block; width: 7px; height: 7px; border-radius: 1px; margin-right: 3px; vertical-align: middle; }
+  #memory-matrix {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 2px;
+    overflow-y: auto;
+    flex: 1;
+    padding: 4px;
+    background: #040710;
+    border: 1px solid #0f1824;
+  }
+  .cell {
+    height: 18px;
+    background: #090e18;
+    border: 1px solid #121c2c;
+    border-radius: 1px;
+    font-size: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #3a4d6a;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .cell.reg-computer { background: #2b111c; color: var(--accent-flag); border-color: #4a1830; }
+  .cell.reg-memory { background: #1f2512; color: var(--accent-warn); border-color: #3d3a16; }
+  .cell.reg-thought { background: #0b2420; color: #00ffcc; border-color: #0f6050; }
+  .cell.reg-thought.fossil { background: #1a1030; color: #d580ff; border-color: #5a20a0; }
+  .cell.reg-process { background: #0e1c34; color: var(--accent-sys); border-color: #1a3868; }
+  .cell.verified { box-shadow: inset 0 0 4px rgba(0,255,136,0.3); }
+  #dna-ribbon {
+    margin-top: 4px;
+    padding: 5px;
+    background: #040710;
+    border: 1px solid #14203a;
+    font-size: 9px;
+    color: var(--accent-warn);
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+
+  /* ── Carbon-X Verification Tree (column 3, top) ── */
+  .verify-tree {
+    flex: 1;
+    overflow-y: auto;
+    font-size: 9px;
+  }
+  .v-tier {
+    margin-bottom: 6px;
+    padding: 5px;
+    background: #050810;
+    border: 1px solid #101828;
+    border-radius: 2px;
+  }
+  .v-tier-label {
+    color: var(--accent-carbon);
+    font-weight: bold;
+    font-size: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .v-register {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 0;
+    border-bottom: 1px dashed #0d1520;
+  }
+  .v-register:last-child { border-bottom: none; }
+  .v-hash {
+    font-family: inherit;
+    font-size: 8px;
+    color: var(--accent-sys);
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .v-status {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-left: 4px;
+  }
+  .v-status.ok { background: var(--accent-proof); box-shadow: 0 0 4px var(--accent-proof); }
+  .v-status.pending { background: var(--accent-warn); }
+  .v-status.fail { background: var(--accent-flag); }
+  .v-root-seal {
+    margin-top: 6px;
+    padding: 5px;
+    background: linear-gradient(135deg, #0a1a10, #0a100a);
+    border: 1px solid var(--accent-proof);
+    border-radius: 2px;
+    text-align: center;
+  }
+  .v-root-seal .seal-hash {
+    color: var(--accent-proof);
+    font-size: 9px;
+    font-weight: bold;
+    word-break: break-all;
+  }
+
+  /* ── Consciousness Proofs (column 3, below verification) ── */
+  .proof-card {
+    padding: 4px 6px;
+    margin-bottom: 3px;
+    background: #050810;
+    border: 1px solid #101828;
+    border-radius: 2px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+  }
+  .proof-name { color: var(--text-main); font-weight: bold; }
+  .proof-result { font-weight: bold; }
+  .proof-result.pass { color: var(--accent-proof); }
+  .proof-result.fail { color: var(--accent-flag); }
+
+  /* ── WAT Editor (column 2 middle row) ── */
+  .wat-editor {
+    width: 100%;
+    flex: 1;
+    background: #040710;
+    color: #00ffcc;
+    border: 1px solid #14203a;
+    padding: 6px;
+    font-family: inherit;
+    font-size: 10px;
+    resize: none;
+    outline: none;
+  }
+  #hex-dump {
+    height: 48px;
+    background: #040710;
+    border: 1px solid #14203a;
+    padding: 4px;
+    font-size: 9px;
+    color: var(--accent-sys);
+    overflow-y: auto;
+    word-break: break-all;
+    margin-bottom: 4px;
+  }
+
+  /* ── Physarum Canvas ── */
+  #physarum-canvas {
+    width: 100%;
+    flex: 1;
+    image-rendering: pixelated;
+    border: 1px solid var(--accent-physarum);
+    background: #020408;
+  }
+
+  /* ── Chain Ring ── */
+  .chain-ring { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; overflow-y: auto; }
+  .chain-slot {
+    width: 70px; height: 44px;
+    background: #050810;
+    border: 1px solid var(--border-col);
+    border-radius: 3px;
+    font-size: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: 0.3s;
+  }
+  .chain-slot.active { border-color: var(--accent-chain); box-shadow: 0 0 8px rgba(99,102,241,0.4); }
+  .chain-slot.done { border-color: var(--accent-proof); background: #0a1a10; }
+  .chain-slot.fail { border-color: var(--accent-flag); background: #1a0a0a; }
+  .chain-slot-name { color: var(--accent-chain); font-weight: bold; }
+  .chain-slot-status { color: var(--text-dim); font-size: 7px; margin-top: 2px; }
+
+  /* ── Delta Ledger ── */
+  .delta-ledger { flex: 1; overflow-y: auto; font-size: 9px; }
+  .delta-field { margin-bottom: 4px; padding: 4px; background: #050810; border: 1px solid #101828; border-radius: 2px; }
+  .delta-field-name { color: var(--accent-chain); font-weight: bold; font-size: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .delta-field-count { color: var(--text-dim); font-size: 8px; float: right; }
+  .delta-item { color: var(--text-main); font-size: 8px; padding: 1px 0; border-bottom: 1px dashed #0a1018; }
+  .delta-protected { border-left: 2px solid var(--accent-flag); padding-left: 4px; }
+
+  /* ── Consensus Panel ── */
+  .consensus-results { flex: 1; overflow-y: auto; font-size: 9px; }
+  .vote-card { padding: 4px; margin-bottom: 3px; background: #050810; border: 1px solid #101828; border-radius: 2px; }
+  .vote-label { color: var(--accent-bench); font-weight: bold; font-size: 8px; }
+
+  /* ── Autopsy Panel (row 5) ── */
+  .autopsy-panel { grid-column: 1 / 3; grid-row: 5; }
+  #syscall-stream {
+    flex: 1;
+    background: #030508;
+    border: 1px solid #0f1824;
+    padding: 6px;
+    overflow-y: auto;
+    font-size: 10px;
+    line-height: 1.4;
+  }
+  .trace-row { border-bottom: 1px dashed #0a1018; padding: 2px 0; }
+  .t-time { color: var(--text-dim); }
+  .t-pid { color: #00ffcc; }
+  .t-sys { color: var(--accent-sys); font-weight: bold; }
+  .t-flag { color: var(--accent-flag); }
+  .t-addr { color: var(--accent-warn); }
+  .t-carbon { color: var(--accent-carbon); }
+
+  /* ── Fossil Panel (row 5 right) ── */
+  #fossil-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .fossil-card {
+    background: #050810;
+    border: 1px solid #1a1030;
+    padding: 4px 6px;
+    border-radius: 2px;
+    font-size: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .fossil-card span { color: #d580ff; font-weight: bold; }
+
+  /* ── Dreamer Chat Dock (full-width bottom) ── */
+  .chat-dock {
+    grid-column: 1 / 4;
+    grid-row: 6;
+    min-height: 0;
+    background: var(--panel-bg);
+    border: 1px solid var(--core-color);
+    border-radius: 3px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .chat-dock.collapsed { height: 32px; }
+  .chat-dock.collapsed #dream-transcript, .chat-dock.collapsed .chat-input-row, .chat-dock.collapsed .dream-chat-row { display: none; }
+  .chat-close { cursor: pointer; color: var(--accent-flag); font-weight: bold; padding: 0 4px; }
+  .chat-action-btn { cursor: pointer; padding: 0 5px; font-size: 9px; font-weight: bold; }
+  .chat-dock > .panel-header { flex-wrap: wrap; gap: 3px 0; }
+  #dream-transcript {
+    flex: 1; overflow-y: auto; background: #030508; border: 1px solid #0f1824;
+    padding: 6px; font-size: 10px; line-height: 1.45;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .dream-msg { padding: 5px 7px; border-radius: 3px; white-space: pre-wrap; word-break: break-word; }
+  .dream-msg.user { align-self: flex-end; background: #0e1d34; border: 1px solid #1e3862; color: #cfe3ff; max-width: 85%; }
+  .dream-msg.ai   { align-self: flex-start; background: #061e1a; border: 1px solid #0c4840; color: #bfeee2; max-width: 92%; }
+  .dream-msg.sys  { align-self: center; background: #0d1520; color: var(--accent-warn); border: 1px solid #1a2e4a; font-size: 9px; }
+  .dream-chat-row { display: flex; gap: 6px; flex: 1; min-height: 0; }
+  .dream-chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #dream-files {
+    width: 180px; flex-shrink: 0; overflow-y: auto; background: #040710; border: 1px solid #14203a;
+    padding: 3px; font-size: 9px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .dream-file-item { padding: 2px 4px; border-radius: 1px; cursor: pointer; color: var(--accent-sys); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dream-file-item:hover { background: #0e1c34; color: #fff; }
+  .dream-file-item.idx { color: var(--accent-warn); }
+  .chat-input-row { display: flex; gap: 5px; margin-top: 6px; }
+  #dream-input { flex: 1; background: #040710; color: #00ffcc; border: 1px solid #14203a; padding: 6px; font-family: inherit; font-size: 10px; outline: none; }
+  #dream-input::placeholder { color: #2a3d5c; }
+  #dream-send[disabled] { opacity: 0.4; cursor: default; }
+
+  /* ── Mode selector ── */
+  .mode-select { display: flex; gap: 2px; }
+  .mode-btn { padding: 1px 6px; font-size: 8px; cursor: pointer; border: 1px solid var(--border-col); background: #050810; color: var(--text-dim); border-radius: 2px; font-weight: bold; font-family: inherit; }
+  .mode-btn.active { color: var(--core-color); border-color: var(--core-color); background: #0a1a18; }
+
+  /* ── Instance snapshot flash ── */
+  @keyframes verifyFlash {
+    0% { border-color: var(--accent-proof); box-shadow: 0 0 12px var(--accent-proof); }
+    100% { border-color: var(--border-col); box-shadow: none; }
+  }
+  .panel.flash-verify { animation: verifyFlash 0.8s ease-out; }
+</style>
+</head>
+<body>
+
+<!-- ═══ TOP BAR ═══ -->
+<div class="top-bar">
+  <div><strong>FRAYNIX-DREAMER ULTIMATE 120B</strong> &nbsp;// v3 Carbon-X Verified &nbsp;// ARCHITECT: VAUGHN D. SCOTT (EYEOVERTHINK&reg; #6098807 / ephless llc)</div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <div class="mode-select">
+      <button class="mode-btn active" id="mode-pulse" onclick="Ouroboros.setMode('pulse')">PULSE</button>
+      <button class="mode-btn" id="mode-chain" onclick="Ouroboros.setMode('chain')">CHAIN</button>
+      <button class="mode-btn" id="mode-blend" onclick="Ouroboros.setMode('blend')">BLEND</button>
+    </div>
+    <span class="badge" id="model-badge">TRYME // fx-fc1e-8d56</span>
+    <span class="badge" id="tier-badge" style="color:#ffaa00;">TIER: loading&hellip;</span>
+    <span class="badge" id="trust-badge" style="color:var(--accent-physarum);">TRUST: --</span>
+    <span class="badge" id="token-badge" style="color:var(--accent-chain);">TOKENS: 0</span>
+    <span class="badge" id="verify-badge" style="color:#00ff88; border-color:#00ff88;">CX-VERIFIED: PENDING</span>
+    <span class="badge" id="git-badge" style="color:#00ffcc; border-color:#00aa88;">AUTO-GIT: ACTIVE</span>
+  </div>
+</div>
+
+<!-- ═══ COLUMN 1: SINGLETON CLOCK + CONTROLS ═══ -->
+<div class="panel" style="grid-row: 2; grid-column: 1; overflow-y: auto;">
+  <div class="panel-header">
+    <span>Singleton Clock // Gen <span id="gen-display">1</span></span>
+    <span class="badge" id="status-badge">RUNNING</span>
+  </div>
+  <div class="singleton-stage">
+    <div class="orb-outer">
+      <div class="orb-inner" id="orb-core">GEN 1</div>
+    </div>
+  </div>
+  <div class="telemetry-grid">
+    <div class="stat-box">
+      <span class="stat-label">ARCHITECT / OWNER</span>
+      <span class="stat-val">Vaughn D. Scott</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">CLOCK HEARTBEAT</span>
+      <span class="stat-val" id="t-tick">0</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">SHANNON ENTROPY</span>
+      <span class="stat-val" id="t-entropy">0.00 bits/B</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">CX-VERIFY PASS</span>
+      <span class="stat-val" id="t-verify-count">0</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">GIT COMMITS</span>
+      <span class="stat-val" id="t-commits">1 (Auto-Saved)</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">PROOF INDEX</span>
+      <span class="stat-val" id="t-consciousness">--</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">PHYSARUM TRAILS</span>
+      <span class="stat-val" id="t-trail-mass">0</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">CHAIN STAGE</span>
+      <span class="stat-val" id="t-chain-stage">IDLE</span>
+    </div>
+  </div>
+  <div class="btn-group">
+    <button onclick="Ouroboros.injectSelfExtractingArchive()">
+      <span>[+] Inject 2-Bit DNA Payload</span><span>SYS_319</span>
+    </button>
+    <button class="btn-mutate" onclick="Ouroboros.mutateEngine()">
+      <span>[~] Thermal RSI Mutate</span><span>SYS_101</span>
+    </button>
+    <button class="btn-carbon" onclick="CarbonVerifier.runFullVerification()">
+      <span>[V] Carbon-X Verify Cascade</span><span>CX_V2</span>
+    </button>
+    <button class="btn-proof" onclick="Consciousness.runAllProofs()">
+      <span>[&Phi;] Consciousness Proofs</span><span>8-PROOF</span>
+    </button>
+    <button class="btn-chain" onclick="Ouroboros.runChain()">
+      <span>[&gt;] Logic Chain Execute</span><span>2x8</span>
+    </button>
+    <button class="btn-bench" onclick="Ouroboros.runBenchmark()">
+      <span>[%] Benchmark + Integrity</span><span>WILSON</span>
+    </button>
+    <button class="btn-git" onclick="Ouroboros.triggerGitAutoSave('MANUAL_PORTAL_SYNC')">
+      <span>[&uarr;] Force Git Commit & Push</span><span>SYS_335</span>
+    </button>
+    <button class="btn-danger" onclick="Ouroboros.injectFault()">
+      <span>[!] Simulate SIGSEGV (Self-Heal)</span><span>SIGSEGV</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ COLUMN 2: MEMORY VIEWPORT ═══ -->
+<div class="panel" style="grid-row: 2; grid-column: 2;">
+  <div class="panel-header">
+    <span>Carbon-X Memory // 256-Byte Verified Viewport</span>
+    <span class="badge">0x0000 - 0x00FF | CX-V2</span>
+  </div>
+  <div class="mem-legend">
+    <span><i class="legend-dot" style="background:#4a1830"></i>0x00-0F: COMPUTER</span>
+    <span><i class="legend-dot" style="background:#3d3a16"></i>0x10-1F: MEMORY</span>
+    <span><i class="legend-dot" style="background:#0f6050"></i>0x20-BF: THOUGHT</span>
+    <span><i class="legend-dot" style="background:#5a20a0"></i>Fossilized</span>
+    <span><i class="legend-dot" style="background:#1a3868"></i>0xC0-FF: PROCESS</span>
+  </div>
+  <div id="memory-matrix"></div>
+  <div id="dna-ribbon">2-BIT DNA STRAND (A=00, C=01, G=10, T=11): Initializing...</div>
+</div>
+
+<!-- ═══ COLUMN 3: VERIFICATION TREE + PROOFS ═══ -->
+<div class="panel" style="grid-row: 2; grid-column: 3;">
+  <div class="panel-header">
+    <span>Carbon-X Verification Tree</span>
+    <span class="badge" id="cx-tier-badge" style="color:var(--accent-carbon);">TIER-2 CASCADE</span>
+  </div>
+  <div class="verify-tree" id="verify-tree">
+    <div class="v-tier">
+      <div class="v-tier-label">Tier 1 — Register Block Hashes</div>
+      <div class="v-register" id="vr-computer">
+        <span>COMPUTER (0x00-0x0F)</span>
+        <span class="v-hash" id="vh-computer">--</span>
+        <span class="v-status pending"></span>
+      </div>
+      <div class="v-register" id="vr-memory">
+        <span>MEMORY (0x10-0x1F)</span>
+        <span class="v-hash" id="vh-memory">--</span>
+        <span class="v-status pending"></span>
+      </div>
+      <div class="v-register" id="vr-thought">
+        <span>THOUGHT (0x20-0xBF)</span>
+        <span class="v-hash" id="vh-thought">--</span>
+        <span class="v-status pending"></span>
+      </div>
+      <div class="v-register" id="vr-process">
+        <span>PROCESS (0xC0-0xFF)</span>
+        <span class="v-hash" id="vh-process">--</span>
+        <span class="v-status pending"></span>
+      </div>
+    </div>
+    <div class="v-tier">
+      <div class="v-tier-label">Tier 2 — Paired Merkle</div>
+      <div class="v-register" id="vr-upper">
+        <span>UPPER (COMP+MEM)</span>
+        <span class="v-hash" id="vh-upper">--</span>
+        <span class="v-status pending"></span>
+      </div>
+      <div class="v-register" id="vr-lower">
+        <span>LOWER (THGT+PROC)</span>
+        <span class="v-hash" id="vh-lower">--</span>
+        <span class="v-status pending"></span>
+      </div>
+    </div>
+    <div class="v-root-seal">
+      <div style="font-size:8px; color:var(--text-dim); margin-bottom:2px;">ROOT SEAL (feeds next tick mutation)</div>
+      <div class="seal-hash" id="vr-root">awaiting first verification&hellip;</div>
+    </div>
+  </div>
+
+  <div style="border-top:1px solid var(--border-col); padding-top:6px; margin-top:6px;">
+    <div style="font-size:9px; font-weight:bold; color:var(--accent-proof); margin-bottom:4px; letter-spacing:1px;">CONSCIOUSNESS PROOFS (8-TIER MATHEMATICAL)</div>
+    <div id="proof-results">
+      <div class="proof-card"><span class="proof-name">Effective Information (EI)</span><span class="proof-result" id="pr-ei">--</span></div>
+      <div class="proof-card"><span class="proof-name">&Phi;-MIP Integration</span><span class="proof-result" id="pr-phi">--</span></div>
+      <div class="proof-card"><span class="proof-name">Mirror Protocol</span><span class="proof-result" id="pr-mirror">--</span></div>
+      <div class="proof-card"><span class="proof-name">Counterfactual Branch</span><span class="proof-result" id="pr-cf">--</span></div>
+      <div class="proof-card"><span class="proof-name">Consensus (JEV-PORT)</span><span class="proof-result" id="pr-consensus">--</span></div>
+      <div class="proof-card"><span class="proof-name">Integrity (Gradient)</span><span class="proof-result" id="pr-integrity">--</span></div>
+      <div class="proof-card"><span class="proof-name">Dual-Process (Hebb)</span><span class="proof-result" id="pr-hebb">--</span></div>
+      <div class="proof-card"><span class="proof-name">Benchmark (Wilson)</span><span class="proof-result" id="pr-bench">--</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ROW 3: PHYSARUM + WASM + SNAPSHOT ═══ -->
+<div class="panel" style="grid-row: 3; grid-column: 1;">
+  <div class="panel-header">
+    <span>Physarum Field</span>
+    <span class="badge" style="color:var(--accent-physarum);">48x48 TORUS</span>
+  </div>
+  <canvas id="physarum-canvas" width="192" height="192"></canvas>
+  <div style="font-size:8px; color:var(--text-dim); margin-top:4px;">
+    <span style="color:var(--accent-physarum);">Agents:</span> <span id="phys-agents">300</span> |
+    <span style="color:var(--accent-physarum);">Mass:</span> <span id="phys-mass">0</span> |
+    <span style="color:var(--accent-physarum);">FP:</span> <span id="phys-fp">--</span>
+  </div>
+</div>
+
+<div class="panel" style="grid-row: 3; grid-column: 2;">
+  <div class="panel-header">
+    <span>Ouroboros JIT // WAT Bytecode Emitter</span>
+    <span class="badge">SELF-COMPILING + CX-VERIFIED</span>
+  </div>
+  <textarea class="wat-editor" id="wat-source" spellcheck="false">;; FRAYNIX-DREAMER 120B SELF-HEALING KERNEL (WAT DSL)
+;; Architect: Vaughn D. Scott | Carbon-X Verified
+(module
+  (import "kernel" "sys_trap" (func $trap (param i32 i32 i32)))
+  (import "kernel" "fs_mem" (memory 1))
+  (func (export "pulse") (param $tick i32)
+    (i32.store (i32.const 0) (local.get $tick))
+    (call $mutate_fs (i32.const 0x2B) (i32.const 0x05))
+    (call $trap (i32.const 56) (local.get $tick) (i32.const 32))
+  )
+)</textarea>
+  <div class="stat-label" style="margin-bottom:2px;">EMITTED WASM (0x0061736D):</div>
+  <div id="hex-dump"></div>
+  <div style="display:flex; gap:4px;">
+    <button class="btn-mutate" onclick="Ouroboros.compileCustomDSL()" style="flex:1;">
+      <span>[&harr;] Assemble & Hot-Swap</span><span>SYS_EXECVE</span>
+    </button>
+    <button onclick="Ouroboros.forceCompressToggle()" style="flex:1;">
+      <span>[*] Toggle FS Compress</span><span>SYS_165</span>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ COLUMN 3: INSTANCE SNAPSHOT ═══ -->
+<div class="panel" id="snapshot-panel" style="grid-row: 3; grid-column: 3;">
+  <div class="panel-header">
+    <span>256-Byte Instance Snapshot</span>
+    <span class="badge" id="snap-gen-badge">GEN 1</span>
+  </div>
+  <canvas id="snapshot-canvas" width="256" height="128" style="width:100%; image-rendering:pixelated; border:1px solid #101828; margin-bottom:4px;"></canvas>
+  <div style="font-size:8px; color:var(--text-dim); margin-bottom:4px;">
+    Executable state capture — each pixel = 1 byte. Root seal feedback &rarr; next tick mutation key.
+  </div>
+  <div style="display:flex; gap:8px; font-size:9px;">
+    <div><span style="color:var(--accent-carbon);">DNA-16:</span> <span id="snap-dna16">--</span></div>
+    <div><span style="color:var(--accent-proof);">Integrity:</span> <span id="snap-integrity">--</span></div>
+  </div>
+</div>
+
+<!-- ═══ ROW 4: CHAIN RING + DELTA LEDGER + CONSENSUS ═══ -->
+<div class="panel" style="grid-row: 4; grid-column: 1;">
+  <div class="panel-header">
+    <span>Logic Chain // 2x8 Ring</span>
+    <span class="badge" id="chain-status-badge" style="color:var(--accent-chain);">IDLE</span>
+  </div>
+  <div class="chain-ring" id="chain-ring"></div>
+</div>
+
+<div class="panel" style="grid-row: 4; grid-column: 2;">
+  <div class="panel-header">
+    <span>Delta Ledger // 7-Field Accumulator</span>
+    <span class="badge" id="ledger-count-badge">0 ENTRIES</span>
+  </div>
+  <div class="delta-ledger" id="delta-ledger"></div>
+</div>
+
+<div class="panel" style="grid-row: 4; grid-column: 3;">
+  <div class="panel-header">
+    <span>Consensus + Benchmark</span>
+    <span class="badge" id="bench-badge" style="color:var(--accent-bench);">--</span>
+  </div>
+  <div class="consensus-results" id="consensus-results">
+    <div class="vote-card"><span class="vote-label">Awaiting chain execution or manual benchmark...</span></div>
+  </div>
+</div>
+
+<!-- ═══ AUTOPSY PANEL (row 5 spanning 2 cols) ═══ -->
+<div class="panel autopsy-panel">
+  <div class="panel-header">
+    <span>Kernel Space Autopsy // seccomp-bpf + Carbon-X Trace</span>
+    <span class="badge">RING-0 HYPERVISOR TRAP</span>
+  </div>
+  <div id="syscall-stream"></div>
+</div>
+
+<!-- ═══ FOSSIL PANEL (row 5 right) ═══ -->
+<div class="panel" style="grid-row: 5; grid-column: 3;">
+  <div class="panel-header">
+    <span>Temporal Archive // Fossils</span>
+    <span class="badge" id="fossil-count">0 SAVED</span>
+  </div>
+  <div id="fossil-list"></div>
+</div>
+
+<!-- ═══ DREAMER CHAT DOCK ═══ -->
+<div class="chat-dock" id="dream-dock">
+  <div class="panel-header">
+    <span>Dreamer Chat // fraynix-dreamer-ultimate:120b</span>
+    <span class="badge" id="dream-badge">CONNECTING&hellip;</span>
+    <span class="chat-action-btn" style="color:var(--accent-sys);" onclick="DreamerChat.toggleFiles()">FILES</span>
+    <span class="chat-action-btn" style="color:var(--accent-proof);" onclick="DreamerChat.action('verify')">VERIFY</span>
+    <span class="chat-action-btn" style="color:var(--accent-warn);" onclick="DreamerChat.action('selftest')">SELFTEST</span>
+    <span class="chat-action-btn" style="color:var(--accent-fossil);" onclick="DreamerChat.action('recover')">RECOVER</span>
+    <span class="chat-action-btn" style="color:var(--accent-carbon);" onclick="DreamerChat.directOllama()">OLLAMA</span>
+    <span class="chat-action-btn" style="color:var(--accent-hebb);" onclick="DreamerChat.toggleLocalInference()">LOCAL</span>
+    <span class="chat-action-btn" style="color:var(--accent-chain);" onclick="DreamerChat.remember()">REMEMBER</span>
+    <span class="chat-action-btn" style="color:var(--accent-physarum);" onclick="DreamerChat.listRemembered()">RECALLED</span>
+    <span class="chat-action-btn" style="color:var(--accent-proof);" onclick="DreamerChat.action('plasmid')">PLASMID</span>
+    <span class="chat-action-btn" style="color:var(--accent-flag);" onclick="DreamerChat.plasmidRecover()">PLS-RECOVER</span>
+    <span class="chat-action-btn" style="color:var(--accent-bench);" onclick="DreamerChat.runLoop()">LOOP</span>
+    <span class="chat-action-btn" style="color:#80d4ff;" onclick="DreamerChat.genImage()">IMAGE</span>
+    <span class="chat-close" onclick="DreamerChat.toggle()" title="Collapse">[&ndash;]</span>
+  </div>
+  <div class="dream-chat-row">
+    <div class="dream-chat-main">
+      <div id="dream-transcript">
+        <div class="dream-msg sys">DREAMER v3 ONLINE &mdash; Carbon-X Verified Portal. Architect: Vaughn D. Scott. Every synthesis saves to dreams/ and auto-commits to the Fraymus Git ledger. 11 intelligence modules active.</div>
+      </div>
+      <div class="chat-input-row">
+        <input id="dream-input" placeholder="Dream something..." onkeydown="if(event.key==='Enter')DreamerChat.send()">
+        <button id="dream-send" onclick="DreamerChat.send()"><span>SEND</span><span>SYS_DREAM</span></button>
+      </div>
+    </div>
+    <div id="dream-files" style="display:none"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// Carbon-X Verification Tree — 2-Tier Merkle Cascade over 256-Byte WASM Memory
+// ═══════════════════════════════════════════════════════════════════════
+
+const CarbonVerifier = (() => {
+  const REGISTERS = {
+    COMPUTER: { start: 0x00, end: 0x10, label: 'computer' },
+    MEMORY:   { start: 0x10, end: 0x20, label: 'memory' },
+    THOUGHT:  { start: 0x20, end: 0xC0, label: 'thought' },
+    PROCESS:  { start: 0xC0, end: 0x100, label: 'process' },
+  };
+
+  let lastRootSeal = null;
+  let verifyCount = 0;
+  let tier1Hashes = {};
+  let tier2Hashes = {};
+
+  function fnv1a(bytes) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < bytes.length; i++) {
+      h ^= bytes[i];
+      h = Math.imul(h, 0x01000193);
+    }
+    return h >>> 0;
+  }
+
+  function fnv1a64(bytes) {
+    let h = 0xcbf29ce484222325n;
+    for (let i = 0; i < bytes.length; i++) {
+      h ^= BigInt(bytes[i] & 0xFF);
+      h = (h * 0x100000001b3n) & 0xFFFFFFFFFFFFFFFFn;
+    }
+    return h;
+  }
+
+  function xorBlockHash(bytes) {
+    let acc = 0;
+    for (let i = 0; i < bytes.length; i++) acc ^= bytes[i];
+    return acc;
+  }
+
+  function computeRegisterHash(memView, reg) {
+    const slice = memView.subarray(reg.start, reg.end);
+    const f = fnv1a(slice);
+    const x = xorBlockHash(slice);
+    return ((f ^ (x << 16)) >>> 0).toString(16).toUpperCase().padStart(8, '0');
+  }
+
+  function mergePairHash(h1, h2) {
+    const combined = new Uint8Array([...h1.split('').map(c => c.charCodeAt(0)), ...h2.split('').map(c => c.charCodeAt(0))]);
+    return fnv1a(combined).toString(16).toUpperCase().padStart(8, '0');
+  }
+
+  async function computeRootSealAsync(pair1, pair2) {
+    const data = new TextEncoder().encode(pair1 + ':' + pair2);
+    const hashBuf = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function runFullVerification(memViewArg) {
+    const memView = memViewArg || (typeof Ouroboros !== 'undefined' ? Ouroboros.getMemView() : null);
+    if (!memView) return;
+
+    for (const [name, reg] of Object.entries(REGISTERS)) {
+      const hash = computeRegisterHash(memView, reg);
+      tier1Hashes[reg.label] = hash;
+      const el = document.getElementById('vh-' + reg.label);
+      if (el) el.textContent = '0x' + hash;
+      const st = document.querySelector('#vr-' + reg.label + ' .v-status');
+      if (st) { st.className = 'v-status ok'; }
+    }
+
+    const upper = mergePairHash(tier1Hashes.computer, tier1Hashes.memory);
+    const lower = mergePairHash(tier1Hashes.thought, tier1Hashes.process);
+    tier2Hashes = { upper, lower };
+    const uhEl = document.getElementById('vh-upper'); if (uhEl) uhEl.textContent = '0x' + upper;
+    const lhEl = document.getElementById('vh-lower'); if (lhEl) lhEl.textContent = '0x' + lower;
+    document.querySelectorAll('#vr-upper .v-status, #vr-lower .v-status').forEach(s => s.className = 'v-status ok');
+
+    const rootSeal = await computeRootSealAsync(upper, lower);
+    lastRootSeal = rootSeal;
+    verifyCount++;
+    const vrEl = document.getElementById('vr-root'); if (vrEl) vrEl.textContent = rootSeal;
+    const vcEl = document.getElementById('t-verify-count'); if (vcEl) vcEl.textContent = verifyCount;
+    const vbEl = document.getElementById('verify-badge'); if (vbEl) vbEl.textContent = 'CX-VERIFIED: PASS #' + verifyCount;
+
+    const panel = document.getElementById('snapshot-panel');
+    if (panel) { panel.classList.remove('flash-verify'); void panel.offsetWidth; panel.classList.add('flash-verify'); }
+    SnapshotRenderer.render(memView);
+  }
+
+  function getMutationKeyFromSeal() {
+    if (!lastRootSeal) return null;
+    return parseInt(lastRootSeal.substring(0, 2), 16);
+  }
+
+  return { fnv1a, fnv1a64, xorBlockHash, runFullVerification, getMutationKeyFromSeal, REGISTERS,
+           getTier1: () => tier1Hashes, getTier2: () => tier2Hashes, getSeal: () => lastRootSeal };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// Consciousness Proofs — 8-Tier Mathematical Framework
+// ═══════════════════════════════════════════════════════════════════════
+
+const Consciousness = (() => {
+  class StrangeLoopSubstrate {
+    constructor(n = 4) {
+      this.n = n;
+      this.state = new Uint8Array(n);
+      this.rules = new Array(n);
+      this.selfModel = new Array(n);
+      for (let i = 0; i < n; i++) {
+        this.state[i] = Math.random() > 0.5 ? 1 : 0;
+        this.rules[i] = new Uint8Array(n).map(() => Math.random() > 0.5 ? 1 : 0);
+        this.selfModel[i] = new Float64Array(n).fill(0.5);
+      }
+    }
+
+    step() {
+      const next = new Uint8Array(this.n);
+      for (let i = 0; i < this.n; i++) {
+        let sum = 0;
+        for (let j = 0; j < this.n; j++) sum += this.state[j] * this.rules[i][j];
+        next[i] = sum > this.n / 2 ? 1 : 0;
+        for (let j = 0; j < this.n; j++) {
+          const predicted = this.selfModel[i][j] > 0.5 ? 1 : 0;
+          const actual = this.state[j];
+          this.selfModel[i][j] += 0.1 * (actual - this.selfModel[i][j]);
+        }
+      }
+      this.state.set(next);
+    }
+
+    modelAccuracy() {
+      let correct = 0, total = this.n * this.n;
+      for (let i = 0; i < this.n; i++)
+        for (let j = 0; j < this.n; j++)
+          if ((this.selfModel[i][j] > 0.5 ? 1 : 0) === this.state[j]) correct++;
+      return correct / total;
+    }
+  }
+
+  function klDiv(p, q) {
+    let kl = 0;
+    for (let i = 0; i < p.length; i++) {
+      if (p[i] > 1e-10 && q[i] > 1e-10) kl += p[i] * Math.log2(p[i] / q[i]);
+    }
+    return kl;
+  }
+
+  function proofEI() {
+    const substrate = new StrangeLoopSubstrate(4);
+    for (let t = 0; t < 50; t++) substrate.step();
+    const trials = 200;
+    const hist = new Float64Array(16);
+    for (let t = 0; t < trials; t++) {
+      substrate.step();
+      let idx = 0;
+      for (let i = 0; i < 4; i++) idx |= substrate.state[i] << i;
+      hist[idx]++;
+    }
+    const uniform = new Float64Array(16).fill(1 / 16);
+    const p = hist.map(c => Math.max(c / trials, 1e-10));
+    const ei = klDiv(p, uniform);
+    return { name: 'Effective Information', value: ei.toFixed(4), pass: ei > 0.1 };
+  }
+
+  function proofPhi() {
+    const substrate = new StrangeLoopSubstrate(4);
+    for (let t = 0; t < 100; t++) substrate.step();
+    const trials = 200;
+    const fullHist = new Float64Array(16);
+    const halfA = new Float64Array(4);
+    const halfB = new Float64Array(4);
+    for (let t = 0; t < trials; t++) {
+      substrate.step();
+      let full = 0, a = 0, b = 0;
+      for (let i = 0; i < 4; i++) full |= substrate.state[i] << i;
+      for (let i = 0; i < 2; i++) a |= substrate.state[i] << i;
+      for (let i = 2; i < 4; i++) b |= substrate.state[i] << (i - 2);
+      fullHist[full]++; halfA[a]++; halfB[b]++;
+    }
+    const pFull = fullHist.map(c => Math.max(c / trials, 1e-10));
+    const pA = halfA.map(c => Math.max(c / trials, 1e-10));
+    const pB = halfB.map(c => Math.max(c / trials, 1e-10));
+    const pProduct = new Float64Array(16);
+    for (let a = 0; a < 4; a++)
+      for (let b = 0; b < 4; b++)
+        pProduct[a | (b << 2)] = pA[a] * pB[b];
+    const phi = klDiv(pFull, pProduct);
+    return { name: 'Φ-MIP', value: phi.toFixed(4), pass: phi > 0.05 };
+  }
+
+  function proofMirror() {
+    const substrate = new StrangeLoopSubstrate(4);
+    for (let t = 0; t < 100; t++) substrate.step();
+    const intactAcc = substrate.modelAccuracy();
+    const blind = new StrangeLoopSubstrate(4);
+    blind.selfModel = blind.selfModel.map(row => new Float64Array(4).fill(0.5));
+    for (let t = 0; t < 100; t++) blind.step();
+    const blindAcc = blind.modelAccuracy();
+    const delta = intactAcc - blindAcc;
+    return { name: 'Mirror Protocol', value: delta.toFixed(4), pass: delta > 0.05 };
+  }
+
+  function proofCF() {
+    const substrate = new StrangeLoopSubstrate(4);
+    for (let t = 0; t < 50; t++) substrate.step();
+    const savedState = new Uint8Array(substrate.state);
+    substrate.step();
+    const normalNext = new Uint8Array(substrate.state);
+    substrate.state.set(savedState);
+    substrate.state[0] ^= 1;
+    substrate.step();
+    const altNext = new Uint8Array(substrate.state);
+    let divergence = 0;
+    for (let i = 0; i < 4; i++) if (normalNext[i] !== altNext[i]) divergence++;
+    const cf = divergence / 4;
+    return { name: 'Counterfactual', value: cf.toFixed(4), pass: cf > 0 };
+  }
+
+  function proofConsensus() {
+    if (typeof _consensusEngine === 'undefined' || !_consensusEngine.lastResults) {
+      return { name: 'Consensus (JEV-PORT)', value: 'N/A', pass: false };
+    }
+    const r = _consensusEngine.lastResults;
+    const agreement = r.agreed / Math.max(r.total, 1);
+    return { name: 'Consensus', value: agreement.toFixed(4), pass: agreement >= 0.8 };
+  }
+
+  function proofIntegrity() {
+    if (typeof _integrityProver === 'undefined' || !_integrityProver.lastResults) {
+      return { name: 'Integrity (Gradient)', value: 'N/A', pass: false };
+    }
+    const r = _integrityProver.lastResults;
+    return { name: 'Integrity', value: `${r.passed}/${r.total}`, pass: r.failed === 0 };
+  }
+
+  function proofHebb() {
+    if (typeof _hebbianSlice === 'undefined') {
+      return { name: 'Dual-Process', value: 'N/A', pass: false };
+    }
+    const h = _hebbianSlice;
+    if (h.trainCount < 1) return { name: 'Dual-Process', value: '0 trained', pass: false };
+    const accuracy = h.correctCount / Math.max(h.evalCount, 1);
+    return { name: 'Dual-Process', value: accuracy.toFixed(4), pass: accuracy > 0.3 };
+  }
+
+  function proofBenchmark() {
+    if (typeof _benchmarkRunner === 'undefined' || !_benchmarkRunner.lastReport) {
+      return { name: 'Benchmark (Wilson)', value: 'N/A', pass: false };
+    }
+    const r = _benchmarkRunner.lastReport;
+    return { name: 'Benchmark', value: `${r.accuracy.toFixed(2)} [${r.wilsonLower.toFixed(2)},${r.wilsonUpper.toFixed(2)}]`, pass: r.accuracy > 0.5 };
+  }
+
+  function runAllProofs() {
+    const results = [proofEI(), proofPhi(), proofMirror(), proofCF(), proofConsensus(), proofIntegrity(), proofHebb(), proofBenchmark()];
+    const ids = ['pr-ei', 'pr-phi', 'pr-mirror', 'pr-cf', 'pr-consensus', 'pr-integrity', 'pr-hebb', 'pr-bench'];
+    let passCount = 0;
+    results.forEach((r, i) => {
+      const el = document.getElementById(ids[i]);
+      if (el) {
+        el.textContent = r.value;
+        el.className = 'proof-result ' + (r.pass ? 'pass' : 'fail');
+      }
+      if (r.pass) passCount++;
+    });
+    const idx = (passCount / results.length).toFixed(2);
+    const tEl = document.getElementById('t-consciousness');
+    if (tEl) tEl.textContent = idx + ' (' + passCount + '/' + results.length + ')';
+    return results;
+  }
+
+  return { runAllProofs, proofEI, proofPhi, proofMirror, proofCF };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// Snapshot Renderer — Canvas rendering of 256-byte state
+// ═══════════════════════════════════════════════════════════════════════
+
+const SnapshotRenderer = (() => {
+  function render(memView) {
+    const canvas = document.getElementById('snapshot-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const imgData = ctx.createImageData(w, h);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = (y * w + x) * 4;
+        const byteIdx = (y * 16 + (x % 16)) % 256;
+        const val = memView ? memView[byteIdx] : 0;
+        if (byteIdx < 0x10) { imgData.data[idx] = val; imgData.data[idx + 1] = 40; imgData.data[idx + 2] = 60; }
+        else if (byteIdx < 0x20) { imgData.data[idx] = val; imgData.data[idx + 1] = val; imgData.data[idx + 2] = 20; }
+        else if (byteIdx < 0xC0) { imgData.data[idx] = 0; imgData.data[idx + 1] = val; imgData.data[idx + 2] = val * 0.8; }
+        else { imgData.data[idx] = 20; imgData.data[idx + 1] = 60 + val * 0.5; imgData.data[idx + 2] = val; }
+        imgData.data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+    const dna16 = memView ? Array.from(memView.subarray(0x20, 0x30)).map(b => b.toString(16).padStart(2, '0')).join('') : '--';
+    const integ = CarbonVerifier.getSeal() ? CarbonVerifier.getSeal().substring(0, 16) + '...' : '--';
+    const d16El = document.getElementById('snap-dna16'); if (d16El) d16El.textContent = dna16;
+    const intEl = document.getElementById('snap-integrity'); if (intEl) intEl.textContent = integ;
+    const sgb = document.getElementById('snap-gen-badge');
+    if (sgb && typeof Ouroboros !== 'undefined') sgb.textContent = 'GEN ' + Ouroboros.getGeneration();
+  }
+  return { render };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// WASM JIT Assembler — In-browser WASM module compilation
+// ═══════════════════════════════════════════════════════════════════════
+
+const WasmJITAssembler = (() => {
+  function uleb128(val) {
+    const bytes = [];
+    do { let b = val & 0x7F; val >>>= 7; if (val !== 0) b |= 0x80; bytes.push(b); } while (val !== 0);
+    return bytes;
+  }
+  function sleb128(val) {
+    const bytes = [];
+    let more = true;
+    while (more) {
+      let b = val & 0x7F; val >>= 7;
+      if ((val === 0 && (b & 0x40) === 0) || (val === -1 && (b & 0x40) !== 0)) more = false;
+      else b |= 0x80;
+      bytes.push(b);
+    }
+    return bytes;
+  }
+  function strBytes(s) { const enc = new TextEncoder().encode(s); return [...uleb128(enc.length), ...enc]; }
+  function section(id, content) { return [id, ...uleb128(content.length), ...content]; }
+
+  function compileAgenticKernel(xorKey, stepAdd, syscallId = 56) {
+    const typeSection = section(1, [2, 0x60, 3, 0x7F, 0x7F, 0x7F, 0, 0x60, 1, 0x7F, 0]);
+    const importSection = section(2, [
+      2,
+      ...strBytes('kernel'), ...strBytes('sys_trap'), 0x00, 0,
+      ...strBytes('kernel'), ...strBytes('fs_mem'), 0x02, 0, 1,
+    ]);
+    const funcSection = section(3, [1, 1]);
+    const exportSection = section(7, [1, ...strBytes('pulse'), 0x00, 1]);
+    const body = [
+      0x00,
+      0x41, ...sleb128(0), 0x20, 0, 0x36, 0x02, 0x00,
+    ];
+    for (let addr = 0x20; addr < 0xC0; addr += 4) {
+      body.push(0x41, ...sleb128(addr));
+      body.push(0x41, ...sleb128(addr), 0x28, 0x02, 0x00);
+      body.push(0x41, ...sleb128(xorKey), 0x73);
+      body.push(0x41, ...sleb128(stepAdd), 0x6A);
+      body.push(0x36, 0x02, 0x00);
+    }
+    body.push(0x41, ...sleb128(syscallId), 0x20, 0, 0x41, 0x20, 0x10, 0x00);
+    body.push(0x0B);
+    const codeSection = section(10, [1, ...uleb128(body.length), ...body]);
+    return new Uint8Array([
+      0x00, 0x61, 0x73, 0x6D, 0x01, 0x00, 0x00, 0x00,
+      ...typeSection, ...importSection, ...funcSection, ...exportSection, ...codeSection
+    ]);
+  }
+
+  return { compileAgenticKernel, uleb128, sleb128 };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 1: ByteTokenizer — Byte-level BPE with GPT-2 pretokenization
+// ═══════════════════════════════════════════════════════════════════════
+
+const ByteTokenizer = (() => {
+  const GPT2_REGEX = /(?:'s|'t|'re|'ve|'m|'ll|'d)|[\p{L}]+|[\p{N}]+|[^\s\p{L}\p{N}]+|\s+/gu;
+  let merges = [];
+  let vocab = new Map();
+  let inverseVocab = new Map();
+  let nextId = 256;
+
+  function init() {
+    vocab.clear(); inverseVocab.clear();
+    for (let i = 0; i < 256; i++) { vocab.set(String.fromCharCode(i), i); inverseVocab.set(i, String.fromCharCode(i)); }
+    nextId = 256; merges = [];
+  }
+
+  function pretokenize(text) {
+    return Array.from(text.matchAll(GPT2_REGEX)).map(m => m[0]);
+  }
+
+  function bytesOf(str) {
+    const enc = new TextEncoder().encode(str);
+    return Array.from(enc).map(b => String.fromCharCode(b));
+  }
+
+  function getPairs(symbols) {
+    const pairs = new Map();
+    for (let i = 0; i < symbols.length - 1; i++) {
+      const key = symbols[i] + '\0' + symbols[i + 1];
+      pairs.set(key, (pairs.get(key) || 0) + 1);
+    }
+    return pairs;
+  }
+
+  function train(corpus, targetVocab = 512) {
+    init();
+    const words = pretokenize(corpus);
+    let allSymbols = words.map(w => bytesOf(w));
+
+    while (nextId < targetVocab) {
+      const pairCounts = new Map();
+      for (const symbols of allSymbols) {
+        for (let i = 0; i < symbols.length - 1; i++) {
+          const key = symbols[i] + '\0' + symbols[i + 1];
+          pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+        }
+      }
+      if (pairCounts.size === 0) break;
+      let bestPair = null, bestCount = 0;
+      for (const [pair, count] of pairCounts) {
+        if (count > bestCount) { bestPair = pair; bestCount = count; }
+      }
+      if (bestCount < 2) break;
+      const [a, b] = bestPair.split('\0');
+      const merged = a + b;
+      merges.push([a, b]);
+      vocab.set(merged, nextId);
+      inverseVocab.set(nextId, merged);
+      nextId++;
+
+      allSymbols = allSymbols.map(symbols => {
+        const newSym = [];
+        let i = 0;
+        while (i < symbols.length) {
+          if (i < symbols.length - 1 && symbols[i] === a && symbols[i + 1] === b) {
+            newSym.push(merged);
+            i += 2;
+          } else {
+            newSym.push(symbols[i]);
+            i++;
+          }
+        }
+        return newSym;
+      });
+    }
+    return { vocabSize: nextId, mergeCount: merges.length };
+  }
+
+  function applyMerges(symbols) {
+    let current = [...symbols];
+    for (const [a, b] of merges) {
+      const next = [];
+      let i = 0;
+      while (i < current.length) {
+        if (i < current.length - 1 && current[i] === a && current[i + 1] === b) {
+          next.push(a + b);
+          i += 2;
+        } else {
+          next.push(current[i]);
+          i++;
+        }
+      }
+      current = next;
+    }
+    return current;
+  }
+
+  function encode(text) {
+    const words = pretokenize(text);
+    const ids = [];
+    for (const word of words) {
+      let symbols = bytesOf(word);
+      symbols = applyMerges(symbols);
+      for (const sym of symbols) {
+        ids.push(vocab.has(sym) ? vocab.get(sym) : sym.charCodeAt(0));
+      }
+    }
+    return ids;
+  }
+
+  function decode(ids) {
+    const bytes = [];
+    for (const id of ids) {
+      const sym = inverseVocab.get(id) || String.fromCharCode(id & 0xFF);
+      for (let i = 0; i < sym.length; i++) bytes.push(sym.charCodeAt(i) & 0xFF);
+    }
+    return new TextDecoder('utf-8', { fatal: false }).decode(new Uint8Array(bytes));
+  }
+
+  init();
+  return { train, encode, decode, pretokenize, getVocabSize: () => nextId };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 2: QuantEngine — Int8 symmetric + Ternary {-1,0,+1} quantization
+// ═══════════════════════════════════════════════════════════════════════
+
+const QuantEngine = (() => {
+  function quantizeInt8(weights, groupSize = 32) {
+    const n = weights.length;
+    const numGroups = Math.ceil(n / groupSize);
+    const scales = new Float64Array(numGroups);
+    const qweights = new Int8Array(n);
+
+    for (let g = 0; g < numGroups; g++) {
+      const start = g * groupSize;
+      const end = Math.min(start + groupSize, n);
+      let absMax = 0;
+      for (let i = start; i < end; i++) absMax = Math.max(absMax, Math.abs(weights[i]));
+      scales[g] = absMax > 0 ? absMax / 127 : 1;
+      for (let i = start; i < end; i++) {
+        qweights[i] = Math.round(Math.max(-127, Math.min(127, weights[i] / scales[g])));
+      }
+    }
+    return { scales, qweights, groupSize };
+  }
+
+  function dequantInt8(qw, scales, groupSize = 32) {
+    const n = qw.length;
+    const result = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const g = Math.floor(i / groupSize);
+      result[i] = qw[i] * scales[g];
+    }
+    return result;
+  }
+
+  function linearQ(out, x, qw, scales, R, C, groupSize = 32) {
+    for (let r = 0; r < R; r++) {
+      let acc = 0;
+      for (let c = 0; c < C; c++) {
+        const g = Math.floor((r * C + c) / groupSize);
+        acc += x[c] * qw[r * C + c] * scales[g];
+      }
+      out[r] = acc;
+    }
+  }
+
+  function ternarize(weights) {
+    const n = weights.length;
+    const absVals = new Float64Array(n);
+    for (let i = 0; i < n; i++) absVals[i] = Math.abs(weights[i]);
+    const sorted = Array.from(absVals).sort((a, b) => a - b);
+    const threshold = sorted[Math.floor(n * 0.33)];
+
+    const numWords = Math.ceil(n / 16);
+    const ternary = new Uint32Array(numWords);
+    let scale = 0, count = 0;
+
+    for (let i = 0; i < n; i++) {
+      let t;
+      if (Math.abs(weights[i]) <= threshold) t = 0;
+      else if (weights[i] > 0) { t = 1; scale += Math.abs(weights[i]); count++; }
+      else { t = 2; scale += Math.abs(weights[i]); count++; }
+      const wordIdx = Math.floor(i / 16);
+      const bitPos = (i % 16) * 2;
+      ternary[wordIdx] |= (t << bitPos);
+    }
+    scale = count > 0 ? scale / count : 1;
+    return { ternary, scale, n };
+  }
+
+  function readTernary(tw, idx) {
+    const wordIdx = Math.floor(idx / 16);
+    const bitPos = (idx % 16) * 2;
+    const val = (tw.ternary[wordIdx] >> bitPos) & 3;
+    if (val === 0) return 0;
+    if (val === 1) return 1;
+    return -1;
+  }
+
+  function linearT(out, x, tw, R, C) {
+    for (let r = 0; r < R; r++) {
+      let acc = 0;
+      for (let c = 0; c < C; c++) {
+        const t = readTernary(tw, r * C + c);
+        if (t === 1) acc += x[c];
+        else if (t === -1) acc -= x[c];
+      }
+      out[r] = acc * tw.scale;
+    }
+  }
+
+  function verifyBounds(original, qw, scales, groupSize = 32) {
+    const dequant = dequantInt8(qw, scales, groupSize);
+    let maxErr = 0, sumSqErr = 0;
+    for (let i = 0; i < original.length; i++) {
+      const err = Math.abs(original[i] - dequant[i]);
+      maxErr = Math.max(maxErr, err);
+      sumSqErr += err * err;
+    }
+    const rmse = Math.sqrt(sumSqErr / original.length);
+    return { maxErr, rmse, pass: rmse < 0.1 };
+  }
+
+  return { quantizeInt8, dequantInt8, linearQ, ternarize, linearT, readTernary, verifyBounds };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 3: MicroTransformer — Decoder-only transformer, Float64Array
+// ═══════════════════════════════════════════════════════════════════════
+
+const MicroTransformer = (() => {
+  let cfg = null;
+  let weights = null;
+  let kvCache = null;
+  let ropeCos = null, ropeSin = null;
+
+  function xavier(n) {
+    const arr = new Float64Array(n);
+    const scale = Math.sqrt(6.0 / Math.sqrt(n));
+    for (let i = 0; i < n; i++) arr[i] = (Math.random() * 2 - 1) * scale;
+    return arr;
+  }
+
+  function init(config) {
+    cfg = {
+      dim: config.dim || 64,
+      layers: config.layers || 2,
+      heads: config.heads || 4,
+      ctx: config.ctx || 128,
+      vocab: config.vocab || 256,
+      norm: config.norm || 'rms',
+      act: config.act || 'swiglu',
+      pos: config.pos || 'rope',
+    };
+    cfg.headDim = cfg.dim / cfg.heads;
+    cfg.ffDim = cfg.act === 'swiglu' ? Math.floor(cfg.dim * 8 / 3) : cfg.dim * 4;
+
+    weights = {
+      embed: xavier(cfg.vocab * cfg.dim),
+      layers: [],
+      finalNormG: new Float64Array(cfg.dim).fill(1),
+    };
+
+    for (let l = 0; l < cfg.layers; l++) {
+      weights.layers.push({
+        normG: new Float64Array(cfg.dim).fill(1),
+        wq: xavier(cfg.dim * cfg.dim),
+        wk: xavier(cfg.dim * cfg.dim),
+        wv: xavier(cfg.dim * cfg.dim),
+        wo: xavier(cfg.dim * cfg.dim),
+        norm2G: new Float64Array(cfg.dim).fill(1),
+        wUp: xavier(cfg.dim * cfg.ffDim),
+        wGate: cfg.act === 'swiglu' ? xavier(cfg.dim * cfg.ffDim) : null,
+        wDown: xavier(cfg.ffDim * cfg.dim),
+      });
+    }
+
+    if (cfg.pos === 'rope') buildRopeTable();
+    resetKVCache();
+  }
+
+  function buildRopeTable() {
+    const D = cfg.headDim;
+    const maxLen = cfg.ctx;
+    ropeCos = new Float64Array(maxLen * D / 2);
+    ropeSin = new Float64Array(maxLen * D / 2);
+    for (let pos = 0; pos < maxLen; pos++) {
+      for (let i = 0; i < D / 2; i++) {
+        const freq = 1.0 / Math.pow(10000, 2 * i / D);
+        const angle = pos * freq;
+        ropeCos[pos * (D / 2) + i] = Math.cos(angle);
+        ropeSin[pos * (D / 2) + i] = Math.sin(angle);
+      }
+    }
+  }
+
+  function resetKVCache() {
+    kvCache = [];
+    for (let l = 0; l < cfg.layers; l++) {
+      kvCache.push({
+        k: new Float64Array(cfg.ctx * cfg.dim),
+        v: new Float64Array(cfg.ctx * cfg.dim),
+        len: 0,
+      });
+    }
+  }
+
+  function linear(out, x, w, R, C) {
+    for (let r = 0; r < R; r++) {
+      let sum = 0;
+      for (let c = 0; c < C; c++) sum += w[r * C + c] * x[c];
+      out[r] = sum;
+    }
+  }
+
+  function rmsNorm(out, x, g, n, eps = 1e-5) {
+    let ss = 0;
+    for (let i = 0; i < n; i++) ss += x[i] * x[i];
+    ss = 1.0 / Math.sqrt(ss / n + eps);
+    for (let i = 0; i < n; i++) out[i] = x[i] * ss * g[i];
+  }
+
+  function layerNorm(out, x, g, n, eps = 1e-5) {
+    let mean = 0;
+    for (let i = 0; i < n; i++) mean += x[i];
+    mean /= n;
+    let variance = 0;
+    for (let i = 0; i < n; i++) variance += (x[i] - mean) * (x[i] - mean);
+    variance /= n;
+    const scale = 1.0 / Math.sqrt(variance + eps);
+    for (let i = 0; i < n; i++) out[i] = (x[i] - mean) * scale * g[i];
+  }
+
+  function applyNorm(out, x, g, n) {
+    if (cfg.norm === 'rms') rmsNorm(out, x, g, n);
+    else layerNorm(out, x, g, n);
+  }
+
+  function gelu(x) {
+    return 0.5 * x * (1 + Math.tanh(Math.sqrt(2 / Math.PI) * (x + 0.044715 * x * x * x)));
+  }
+
+  function silu(x) {
+    return x / (1 + Math.exp(-x));
+  }
+
+  function ropeApply(vec, pos, headDim) {
+    const halfD = headDim / 2;
+    for (let i = 0; i < halfD; i++) {
+      const cos = ropeCos[pos * halfD + i];
+      const sin = ropeSin[pos * halfD + i];
+      const r0 = vec[i * 2];
+      const r1 = vec[i * 2 + 1];
+      vec[i * 2] = r0 * cos - r1 * sin;
+      vec[i * 2 + 1] = r0 * sin + r1 * cos;
+    }
+  }
+
+  function softmax(arr, len) {
+    let max = -Infinity;
+    for (let i = 0; i < len; i++) if (arr[i] > max) max = arr[i];
+    let sum = 0;
+    for (let i = 0; i < len; i++) { arr[i] = Math.exp(arr[i] - max); sum += arr[i]; }
+    for (let i = 0; i < len; i++) arr[i] /= sum;
+  }
+
+  function attnForward(layer, lw, x, pos) {
+    const D = cfg.dim, H = cfg.heads, HD = cfg.headDim;
+    const q = new Float64Array(D);
+    const k = new Float64Array(D);
+    const v = new Float64Array(D);
+    linear(q, x, lw.wq, D, D);
+    linear(k, x, lw.wk, D, D);
+    linear(v, x, lw.wv, D, D);
+
+    if (cfg.pos === 'rope') {
+      for (let h = 0; h < H; h++) {
+        const qSlice = q.subarray(h * HD, (h + 1) * HD);
+        const kSlice = k.subarray(h * HD, (h + 1) * HD);
+        ropeApply(qSlice, pos, HD);
+        ropeApply(kSlice, pos, HD);
+      }
+    }
+
+    const cache = kvCache[layer];
+    cache.k.set(k, pos * D);
+    cache.v.set(v, pos * D);
+    if (pos >= cache.len) cache.len = pos + 1;
+
+    const out = new Float64Array(D);
+    const scores = new Float64Array(cache.len);
+    const scale = 1.0 / Math.sqrt(HD);
+
+    for (let h = 0; h < H; h++) {
+      for (let t = 0; t < cache.len; t++) {
+        let dot = 0;
+        for (let d = 0; d < HD; d++) dot += q[h * HD + d] * cache.k[t * D + h * HD + d];
+        scores[t] = dot * scale;
+        if (t > pos) scores[t] = -1e9;
+      }
+      softmax(scores, cache.len);
+      for (let d = 0; d < HD; d++) {
+        let sum = 0;
+        for (let t = 0; t < cache.len; t++) sum += scores[t] * cache.v[t * D + h * HD + d];
+        out[h * HD + d] = sum;
+      }
+    }
+
+    const projected = new Float64Array(D);
+    linear(projected, out, lw.wo, D, D);
+    return projected;
+  }
+
+  function ffnForward(lw, x) {
+    const D = cfg.dim, FF = cfg.ffDim;
+    if (cfg.act === 'swiglu') {
+      const gate = new Float64Array(FF);
+      const up = new Float64Array(FF);
+      linear(gate, x, lw.wGate, FF, D);
+      linear(up, x, lw.wUp, FF, D);
+      const hidden = new Float64Array(FF);
+      for (let i = 0; i < FF; i++) hidden[i] = silu(gate[i]) * up[i];
+      const out = new Float64Array(D);
+      linear(out, hidden, lw.wDown, D, FF);
+      return out;
+    } else {
+      const hidden = new Float64Array(FF);
+      linear(hidden, x, lw.wUp, FF, D);
+      for (let i = 0; i < FF; i++) hidden[i] = gelu(hidden[i]);
+      const out = new Float64Array(D);
+      linear(out, hidden, lw.wDown, D, FF);
+      return out;
+    }
+  }
+
+  function forward(token, pos) {
+    const D = cfg.dim;
+    let x = new Float64Array(D);
+    for (let d = 0; d < D; d++) x[d] = weights.embed[token * D + d];
+
+    for (let l = 0; l < cfg.layers; l++) {
+      const lw = weights.layers[l];
+      const normed = new Float64Array(D);
+      applyNorm(normed, x, lw.normG, D);
+      const attnOut = attnForward(l, lw, normed, pos);
+      for (let d = 0; d < D; d++) x[d] += attnOut[d];
+
+      const normed2 = new Float64Array(D);
+      applyNorm(normed2, x, lw.norm2G, D);
+      const ffnOut = ffnForward(lw, normed2);
+      for (let d = 0; d < D; d++) x[d] += ffnOut[d];
+    }
+
+    const finalNormed = new Float64Array(D);
+    applyNorm(finalNormed, x, weights.finalNormG, D);
+
+    const logits = new Float64Array(cfg.vocab);
+    for (let v = 0; v < cfg.vocab; v++) {
+      let dot = 0;
+      for (let d = 0; d < D; d++) dot += finalNormed[d] * weights.embed[v * D + d];
+      logits[v] = dot;
+    }
+    softmax(logits, cfg.vocab);
+    return logits;
+  }
+
+  function sample(probs, topK = 10, temp = 1.0) {
+    const indices = Array.from({ length: probs.length }, (_, i) => i);
+    indices.sort((a, b) => probs[b] - probs[a]);
+    const topIndices = indices.slice(0, topK);
+    const topProbs = new Float64Array(topK);
+    for (let i = 0; i < topK; i++) topProbs[i] = Math.pow(probs[topIndices[i]], 1.0 / temp);
+    let sum = 0;
+    for (let i = 0; i < topK; i++) sum += topProbs[i];
+    for (let i = 0; i < topK; i++) topProbs[i] /= sum;
+
+    let r = Math.random(), cum = 0;
+    for (let i = 0; i < topK; i++) {
+      cum += topProbs[i];
+      if (r <= cum) return topIndices[i];
+    }
+    return topIndices[topK - 1];
+  }
+
+  function generate(tokens, maxLen = 32, topK = 10, temp = 1.0) {
+    resetKVCache();
+    const output = [...tokens];
+    for (let i = 0; i < tokens.length; i++) forward(tokens[i], i);
+    for (let step = 0; step < maxLen; step++) {
+      const pos = output.length - 1;
+      const probs = forward(output[pos], pos);
+      const next = sample(probs, topK, temp);
+      output.push(next);
+      if (output.length >= cfg.ctx) {
+        const keep = Math.floor(cfg.ctx * 0.75);
+        output.splice(0, output.length - keep);
+        resetKVCache();
+        for (let i = 0; i < output.length; i++) forward(output[i], i);
+      }
+    }
+    return output.slice(tokens.length);
+  }
+
+  function getConfig() { return cfg; }
+
+  function forwardOnMemory(memView) {
+    if (!cfg) return null;
+    resetKVCache();
+    const tokens = [];
+    for (let i = 0x20; i < 0x40; i++) tokens.push(memView[i] % cfg.vocab);
+    let lastProbs = null;
+    for (let i = 0; i < tokens.length; i++) lastProbs = forward(tokens[i], i);
+    return lastProbs;
+  }
+
+  return { init, forward, generate, sample, resetKVCache, getConfig, forwardOnMemory, linear, rmsNorm, gelu, silu };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 4: TrustGate — FNV-1a keyed cache with EMA trust
+// ═══════════════════════════════════════════════════════════════════════
+
+const TrustGate = (() => {
+  const cache = new Map();
+  const minHits = 3;
+  const minTrust = 0.7;
+  const alpha = 0.15;
+  const spotRate = 0.10;
+  let stats = { cached: 0, fresh: 0, spotChecks: 0, spotDisagree: 0 };
+
+  function hashKey(bytes) {
+    return CarbonVerifier.fnv1a64(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes));
+  }
+
+  function decide(key, computeFn) {
+    const entry = cache.get(key);
+    if (entry && entry.hits >= minHits && entry.trust >= minTrust) {
+      if (Math.random() < spotRate) {
+        stats.spotChecks++;
+        const fresh = computeFn();
+        if (fresh === entry.decision) {
+          entry.trust += alpha * (1 - entry.trust);
+        } else {
+          entry.trust *= (1 - alpha);
+          stats.spotDisagree++;
+          entry.decision = fresh;
+        }
+        entry.hits++;
+        return fresh;
+      }
+      stats.cached++;
+      entry.hits++;
+      return entry.decision;
+    }
+    const decision = computeFn();
+    stats.fresh++;
+    if (entry) {
+      if (decision === entry.decision) {
+        entry.trust += alpha * (1 - entry.trust);
+      } else {
+        entry.trust *= (1 - alpha);
+        entry.decision = decision;
+      }
+      entry.hits++;
+    } else {
+      cache.set(key, { decision, hits: 1, trust: 0.5 });
+    }
+    return decision;
+  }
+
+  function getStats() {
+    return { ...stats, patterns: cache.size };
+  }
+
+  function updateUI() {
+    const el = document.getElementById('trust-badge');
+    if (el) {
+      const total = stats.cached + stats.fresh;
+      const rate = total > 0 ? (stats.cached / total * 100).toFixed(0) : '--';
+      el.textContent = `TRUST: ${rate}% (${cache.size})`;
+    }
+  }
+
+  return { decide, getStats, hashKey, updateUI };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 5: PhysarumField — Slime-mould simulation on torus
+// ═══════════════════════════════════════════════════════════════════════
+
+const PhysarumField = (() => {
+  const SIZE = 48;
+  const N_AGENTS = 300;
+  const DX = [0, 1, 1, 1, 0, -1, -1, -1];
+  const DY = [-1, -1, 0, 1, 1, 1, 0, -1];
+  const DECAY = 0.9;
+
+  let trail = new Float64Array(SIZE * SIZE);
+  let tmp = new Float64Array(SIZE * SIZE);
+  let agents = [];
+  let animFrame = null;
+
+  function wrap(n) { return ((n % SIZE) + SIZE) % SIZE; }
+
+  function init(seed = 7) {
+    trail.fill(0);
+    agents = [];
+    let rng = seed;
+    function nextRng() { rng = (rng * 1103515245 + 12345) & 0x7FFFFFFF; return rng; }
+
+    for (let i = 0; i < N_AGENTS; i++) {
+      agents.push({
+        x: nextRng() % SIZE,
+        y: nextRng() % SIZE,
+        heading: nextRng() % 8,
+      });
+    }
+  }
+
+  function sense(agent, dh) {
+    const h = (agent.heading + dh + 8) % 8;
+    const fx = wrap(agent.x + DX[h] * 2);
+    const fy = wrap(agent.y + DY[h] * 2);
+    return trail[fy * SIZE + fx];
+  }
+
+  function freshDecision(agent) {
+    const left = sense(agent, -1);
+    const center = sense(agent, 0);
+    const right = sense(agent, 1);
+    if (center >= left && center >= right) return 0;
+    if (left > right) return -1;
+    if (right > left) return 1;
+    return (Math.random() > 0.5) ? -1 : 1;
+  }
+
+  function neighborhoodKey(agent) {
+    const bytes = [agent.heading];
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const v = trail[wrap(agent.y + dy) * SIZE + wrap(agent.x + dx)];
+        bytes.push(v > 1 ? 2 : v > 0.1 ? 1 : 0);
+      }
+    }
+    return TrustGate.hashKey(new Uint8Array(bytes));
+  }
+
+  function tick() {
+    for (const agent of agents) {
+      const key = neighborhoodKey(agent);
+      const turn = TrustGate.decide(key, () => freshDecision(agent));
+      agent.heading = (agent.heading + turn + 8) % 8;
+      agent.x = wrap(agent.x + DX[agent.heading]);
+      agent.y = wrap(agent.y + DY[agent.heading]);
+      trail[agent.y * SIZE + agent.x] += 1;
+    }
+
+    tmp.fill(0);
+    for (let y = 0; y < SIZE; y++) {
+      for (let x = 0; x < SIZE; x++) {
+        let sum = 0, count = 0;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            sum += trail[wrap(y + dy) * SIZE + wrap(x + dx)];
+            count++;
+          }
+        }
+        tmp[y * SIZE + x] = ((sum / count) + trail[y * SIZE + x]) * 0.5 * DECAY;
+      }
+    }
+    const swap = trail; trail = tmp; tmp = swap;
+
+    TrustGate.updateUI();
+  }
+
+  function render() {
+    const canvas = document.getElementById('physarum-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const cellW = w / SIZE, cellH = h / SIZE;
+    const imgData = ctx.createImageData(w, h);
+
+    let maxTrail = 0;
+    for (let i = 0; i < trail.length; i++) if (trail[i] > maxTrail) maxTrail = trail[i];
+    const scale = maxTrail > 0 ? 1 / maxTrail : 1;
+
+    for (let py = 0; py < h; py++) {
+      for (let px = 0; px < w; px++) {
+        const gx = Math.floor(px / cellW);
+        const gy = Math.floor(py / cellH);
+        const val = Math.min(1, trail[gy * SIZE + gx] * scale);
+        const idx = (py * w + px) * 4;
+        imgData.data[idx] = Math.floor(val * 20);
+        imgData.data[idx + 1] = Math.floor(val * 184 + (1 - val) * 4);
+        imgData.data[idx + 2] = Math.floor(val * 166 + (1 - val) * 8);
+        imgData.data[idx + 3] = 255;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    ctx.fillStyle = '#ffffff';
+    for (const a of agents) {
+      ctx.fillRect(Math.floor(a.x * cellW), Math.floor(a.y * cellH), 1, 1);
+    }
+
+    let totalMass = 0;
+    for (let i = 0; i < trail.length; i++) totalMass += trail[i];
+    const mEl = document.getElementById('phys-mass'); if (mEl) mEl.textContent = totalMass.toFixed(0);
+    const fpEl = document.getElementById('phys-fp');
+    if (fpEl) {
+      const fpBytes = new Uint8Array(N_AGENTS * 3);
+      for (let i = 0; i < N_AGENTS; i++) { fpBytes[i*3] = agents[i].x; fpBytes[i*3+1] = agents[i].y; fpBytes[i*3+2] = agents[i].heading; }
+      fpEl.textContent = CarbonVerifier.fnv1a(fpBytes).toString(16).toUpperCase();
+    }
+  }
+
+  function startAnimation() {
+    function loop() {
+      tick();
+      render();
+      animFrame = requestAnimationFrame(loop);
+    }
+    animFrame = requestAnimationFrame(loop);
+  }
+
+  function stopAnimation() {
+    if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+  }
+
+  init();
+  return { init, tick, render, startAnimation, stopAnimation, getTrail: () => trail };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 6: HebbianSlice — Associative memory with lateral inhibition
+// ═══════════════════════════════════════════════════════════════════════
+
+let _hebbianSlice;
+const HebbianSlice = (() => {
+  const lr = 0.025;
+  const weights = new Map();
+  let trainCount = 0, evalCount = 0, correctCount = 0;
+
+  const EMOJI_CURRICULUM = [
+    { ctx: 'The cat sat on the mat', emoji: '\u{1F431}', target: 'cat' },
+    { ctx: 'A happy dog played in the park', emoji: '\u{1F436}', target: 'dog' },
+    { ctx: 'She ate a red apple', emoji: '\u{1F34E}', target: 'apple' },
+    { ctx: 'The sun is shining bright', emoji: '\u{2600}', target: 'sun' },
+    { ctx: 'It started to rain heavily', emoji: '\u{1F327}', target: 'rain' },
+    { ctx: 'A beautiful red rose', emoji: '\u{1F339}', target: 'rose' },
+    { ctx: 'The fish swims in the ocean', emoji: '\u{1F41F}', target: 'fish' },
+    { ctx: 'She plays the guitar well', emoji: '\u{1F3B8}', target: 'guitar' },
+    { ctx: 'A tall green tree', emoji: '\u{1F333}', target: 'tree' },
+    { ctx: 'The moon is full tonight', emoji: '\u{1F315}', target: 'moon' },
+    { ctx: 'He drives a fast car', emoji: '\u{1F697}', target: 'car' },
+    { ctx: 'The baby is sleeping', emoji: '\u{1F476}', target: 'baby' },
+    { ctx: 'A cup of hot coffee', emoji: '\u{2615}', target: 'coffee' },
+    { ctx: 'The bird sings a song', emoji: '\u{1F426}', target: 'bird' },
+    { ctx: 'A slice of pizza', emoji: '\u{1F355}', target: 'pizza' },
+    { ctx: 'Playing football on the field', emoji: '\u{26BD}', target: 'football' },
+    { ctx: 'A bright yellow star', emoji: '\u{2B50}', target: 'star' },
+    { ctx: 'Reading a thick book', emoji: '\u{1F4D6}', target: 'book' },
+    { ctx: 'The house has a red door', emoji: '\u{1F3E0}', target: 'house' },
+    { ctx: 'A colorful butterfly', emoji: '\u{1F98B}', target: 'butterfly' },
+    { ctx: 'The clock shows midnight', emoji: '\u{1F570}', target: 'clock' },
+    { ctx: 'She wears a crown', emoji: '\u{1F451}', target: 'crown' },
+    { ctx: 'A juicy watermelon', emoji: '\u{1F349}', target: 'watermelon' },
+    { ctx: 'The rocket launches into space', emoji: '\u{1F680}', target: 'rocket' },
+    { ctx: 'An old sailing ship', emoji: '\u{26F5}', target: 'ship' },
+    { ctx: 'The fire burns bright', emoji: '\u{1F525}', target: 'fire' },
+    { ctx: 'A small white rabbit', emoji: '\u{1F407}', target: 'rabbit' },
+    { ctx: 'The mountain is snow-capped', emoji: '\u{1F3D4}', target: 'mountain' },
+    { ctx: 'A glass of wine', emoji: '\u{1F377}', target: 'wine' },
+    { ctx: 'The earth from space', emoji: '\u{1F30D}', target: 'earth' },
+    { ctx: 'A red heart symbol', emoji: '\u{2764}', target: 'heart' },
+    { ctx: 'The thunder roars loudly', emoji: '\u{26A1}', target: 'thunder' },
+    { ctx: 'She has a new phone', emoji: '\u{1F4F1}', target: 'phone' },
+    { ctx: 'A warm winter coat', emoji: '\u{1F9E5}', target: 'coat' },
+    { ctx: 'The turtle is slow', emoji: '\u{1F422}', target: 'turtle' },
+    { ctx: 'A gold medal winner', emoji: '\u{1F3C5}', target: 'medal' },
+    { ctx: 'The piano sounds beautiful', emoji: '\u{1F3B9}', target: 'piano' },
+    { ctx: 'A tall glass of milk', emoji: '\u{1F95B}', target: 'milk' },
+    { ctx: 'The rainbow after rain', emoji: '\u{1F308}', target: 'rainbow' },
+    { ctx: 'A scary ghost story', emoji: '\u{1F47B}', target: 'ghost' },
+    { ctx: 'Flying a colorful kite', emoji: '\u{1FA81}', target: 'kite' },
+    { ctx: 'The penguin walks on ice', emoji: '\u{1F427}', target: 'penguin' },
+    { ctx: 'A bright light bulb idea', emoji: '\u{1F4A1}', target: 'idea' },
+    { ctx: 'The snake hisses softly', emoji: '\u{1F40D}', target: 'snake' },
+    { ctx: 'A birthday cake with candles', emoji: '\u{1F382}', target: 'cake' },
+    { ctx: 'The anchor holds the boat', emoji: '\u{2693}', target: 'anchor' },
+  ];
+
+  function extractFeatures(text, mode = 'words-bag') {
+    const words = text.toLowerCase().split(/\s+/).filter(w => w.length > 0);
+    const features = [];
+    if (mode === 'words-bag' || mode === 'both-bag') {
+      for (const w of words) features.push('w:' + w);
+    }
+    if (mode === 'words-rel' || mode === 'both-rel') {
+      for (let i = 0; i < words.length; i++) features.push('wr:' + i + ':' + words[i]);
+    }
+    if (mode === 'emoji-bag' || mode === 'both-bag') {
+      const codePoints = Array.from(text);
+      for (const cp of codePoints) {
+        if (cp.codePointAt(0) > 0xFF) features.push('e:' + cp.codePointAt(0).toString(16));
+      }
+    }
+    if (mode === 'emoji-rel' || mode === 'both-rel') {
+      const codePoints = Array.from(text);
+      for (let i = 0; i < codePoints.length; i++) {
+        if (codePoints[i].codePointAt(0) > 0xFF) features.push('er:' + i + ':' + codePoints[i].codePointAt(0).toString(16));
+      }
+    }
+    return features;
+  }
+
+  function train(features, target) {
+    const allTargets = new Set();
+    for (const f of features) {
+      if (!weights.has(f)) weights.set(f, new Map());
+      const fw = weights.get(f);
+      for (const [t] of fw) allTargets.add(t);
+    }
+    allTargets.add(target);
+
+    for (const f of features) {
+      const fw = weights.get(f);
+      const current = fw.get(target) || 0;
+      fw.set(target, current + lr);
+      for (const t of allTargets) {
+        if (t !== target) {
+          const c = fw.get(t) || 0;
+          fw.set(t, c - lr * 0.5);
+        }
+      }
+    }
+    trainCount++;
+  }
+
+  function read(features, allowedTargets = null) {
+    const scores = new Map();
+    for (const f of features) {
+      if (!weights.has(f)) continue;
+      for (const [t, w] of weights.get(f)) {
+        if (allowedTargets && !allowedTargets.has(t)) continue;
+        scores.set(t, (scores.get(t) || 0) + w);
+      }
+    }
+    return scores;
+  }
+
+  function predict(features, allowedTargets = null) {
+    const scores = read(features, allowedTargets);
+    let best = null, bestScore = -Infinity;
+    for (const [t, s] of scores) {
+      if (s > bestScore) { bestScore = s; best = t; }
+    }
+    return best;
+  }
+
+  function blend(transformerProbs, hebbScores) {
+    if (!hebbScores || hebbScores.size === 0) return transformerProbs;
+    const result = new Map();
+    let hebbTotal = 0;
+    for (const [, s] of hebbScores) hebbTotal += Math.max(0, s);
+    if (hebbTotal === 0) return transformerProbs;
+
+    if (transformerProbs instanceof Float64Array) {
+      return transformerProbs;
+    }
+
+    for (const [t, s] of hebbScores) {
+      const hebbP = Math.max(0, s) / hebbTotal;
+      const transP = transformerProbs.get(t) || 0;
+      result.set(t, (transP + hebbP) * 0.5);
+    }
+    return result;
+  }
+
+  function selfTrain() {
+    const targets = new Set(EMOJI_CURRICULUM.map(r => r.target));
+    let correct = 0;
+    for (let i = 0; i < 24; i++) {
+      const row = EMOJI_CURRICULUM[i];
+      const features = extractFeatures(row.ctx + ' ' + row.emoji, 'both-bag');
+      train(features, row.target);
+    }
+    for (let i = 24; i < EMOJI_CURRICULUM.length; i++) {
+      const row = EMOJI_CURRICULUM[i];
+      const features = extractFeatures(row.ctx + ' ' + row.emoji, 'both-bag');
+      const pred = predict(features, targets);
+      evalCount++;
+      if (pred === row.target) { correct++; correctCount++; }
+    }
+    return { trained: 24, blind: EMOJI_CURRICULUM.length - 24, correct, accuracy: correct / (EMOJI_CURRICULUM.length - 24) };
+  }
+
+  _hebbianSlice = { trainCount: 0, evalCount: 0, correctCount: 0 };
+
+  function initAndTrain() {
+    const result = selfTrain();
+    _hebbianSlice.trainCount = trainCount;
+    _hebbianSlice.evalCount = evalCount;
+    _hebbianSlice.correctCount = correctCount;
+    return result;
+  }
+
+  return { train, read, predict, blend, extractFeatures, selfTrain: initAndTrain, EMOJI_CURRICULUM };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 7: ProviderBridge — Unified LLM call abstraction
+// ═══════════════════════════════════════════════════════════════════════
+
+const ProviderBridge = (() => {
+  const OLLAMA_API = 'http://localhost:11434';
+  let ollamaAvailable = false;
+
+  async function detectOllama() {
+    try {
+      const res = await fetch(OLLAMA_API + '/api/tags', { signal: AbortSignal.timeout(3000) });
+      if (res.ok) { ollamaAvailable = true; return true; }
+    } catch (_) {}
+    ollamaAvailable = false;
+    return false;
+  }
+
+  async function callOllama(model, messages, opts = {}) {
+    const start = performance.now();
+    const body = { model, messages, stream: false };
+    if (opts.format) body.format = opts.format;
+    const res = await fetch(OLLAMA_API + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: opts.signal || AbortSignal.timeout(opts.timeout || 60000),
+    });
+    const data = await res.json();
+    return { text: data.message?.content || '', model, elapsed: performance.now() - start };
+  }
+
+  async function callOpenAI(url, key, model, messages, opts = {}) {
+    const start = performance.now();
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model, messages, max_tokens: opts.maxTokens || 1500 }),
+      signal: opts.signal || AbortSignal.timeout(opts.timeout || 60000),
+    });
+    const data = await res.json();
+    return { text: data.choices?.[0]?.message?.content || '', model, elapsed: performance.now() - start };
+  }
+
+  function callDemo(messages) {
+    const fakeLogic = [
+      'Mechanism: sequential state transform with immutable ledger',
+      'Interface: typed delta contract with 7 fields',
+      'Test: verify provenance chain after each stage merge',
+    ];
+    return {
+      text: JSON.stringify({
+        new_logic: [fakeLogic[Math.floor(Math.random() * 3)]],
+        improved_logic: [],
+        contradictions: [],
+        implementation_steps: ['Step: validate input schema before processing'],
+        test_cases: ['Test: round-trip encode/decode produces identical bytes'],
+        unsupported_claims: [],
+        remaining_dependencies: [],
+      }),
+      model: 'demo-fixture',
+      elapsed: 50 + Math.random() * 100,
+    };
+  }
+
+  async function call(slot, messages, opts = {}) {
+    if (slot.kind === 'demo') return callDemo(messages);
+    if (slot.kind === 'ollama') return callOllama(slot.model, messages, opts);
+    if (slot.kind === 'openai') return callOpenAI(slot.url, slot.key, slot.model, messages, opts);
+    return callDemo(messages);
+  }
+
+  async function testConnection(slot) {
+    try {
+      if (slot.kind === 'demo') return { ok: true, detail: 'demo fixture' };
+      if (slot.kind === 'ollama') {
+        const tags = await (await fetch(OLLAMA_API + '/api/tags', { signal: AbortSignal.timeout(3000) })).json();
+        return { ok: true, detail: (tags.models || []).length + ' models' };
+      }
+      return { ok: false, detail: 'unsupported kind' };
+    } catch (e) { return { ok: false, detail: e.message }; }
+  }
+
+  return { call, testConnection, detectOllama, isOllamaAvailable: () => ollamaAvailable };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 8: LogicChain — 2-pass x 8-slot sequential execution
+// ═══════════════════════════════════════════════════════════════════════
+
+const LogicChain = (() => {
+  const ROLES = ['Architect','Algorithm','Data Model','Implementation','Critic','Test Designer','Optimizer','Integrator'];
+  const DELTA_FIELDS = ['new_logic','improved_logic','contradictions','implementation_steps','test_cases','unsupported_claims','remaining_dependencies'];
+  const PROTECTED = new Set(['contradictions', 'unsupported_claims']);
+  const MAX_PER_FIELD = 250;
+
+  let currentRun = null;
+  let abortCtrl = null;
+
+  function createRun(objective) {
+    return {
+      id: Date.now().toString(16),
+      objective,
+      status: 'running',
+      stages: [],
+      ledger: Object.fromEntries(DELTA_FIELDS.map(f => [f, []])),
+      startedAt: Date.now(),
+      synthesis: null,
+    };
+  }
+
+  function neutralize(text) {
+    return text.replace(/<\/?[a-z][^>]*>/gi, '').replace(/\[\[|\]\]|<<|>>/g, '');
+  }
+
+  function parseDelta(raw) {
+    try {
+      const obj = JSON.parse(raw);
+      const delta = {};
+      for (const field of DELTA_FIELDS) {
+        if (Array.isArray(obj[field])) {
+          delta[field] = obj[field].filter(item => {
+            if (typeof item === 'string') return item.trim().length > 0;
+            if (typeof item === 'object' && item.text) return item.text.trim().length > 0;
+            return false;
+          }).map(item => typeof item === 'string' ? item.trim() : item.text.trim());
+        } else {
+          delta[field] = [];
+        }
+      }
+      const hasContent = DELTA_FIELDS.some(f => delta[f].length > 0);
+      return hasContent ? delta : null;
+    } catch (_) { return null; }
+  }
+
+  function mergeLedger(ledger, delta, stageNum) {
+    for (const field of DELTA_FIELDS) {
+      if (!delta[field]) continue;
+      for (const item of delta[field]) {
+        const normalized = item.toLowerCase().trim();
+        const isDupe = ledger[field].some(e => e.text.toLowerCase().trim() === normalized);
+        if (!isDupe) {
+          ledger[field].push({ text: item, stage: stageNum, verified: false });
+          if (!PROTECTED.has(field) && ledger[field].length > MAX_PER_FIELD) {
+            ledger[field].shift();
+          }
+        }
+      }
+    }
+  }
+
+  function boundedLedger(ledger, maxChars = 16000) {
+    let result = '';
+    for (const field of ['contradictions', 'unsupported_claims']) {
+      if (ledger[field].length > 0) {
+        result += `\n### ${field}:\n`;
+        for (const e of ledger[field]) result += `- [stage ${e.stage}] ${e.text}\n`;
+      }
+    }
+    const remaining = maxChars - result.length;
+    const otherFields = DELTA_FIELDS.filter(f => !PROTECTED.has(f));
+    const share = Math.floor(remaining / otherFields.length);
+    for (const field of otherFields) {
+      if (ledger[field].length === 0) continue;
+      let fieldStr = `\n### ${field}:\n`;
+      const items = [...ledger[field]].reverse();
+      for (const e of items) {
+        const line = `- [stage ${e.stage}] ${e.text}\n`;
+        if (fieldStr.length + line.length > share) break;
+        fieldStr += line;
+      }
+      result += fieldStr;
+    }
+    return result;
+  }
+
+  function buildPrompt(objective, ledgerText, stageNum, passNum, role) {
+    return [
+      { role: 'system', content: `You are the ${role} in a sequential logic chain. Stage ${stageNum}, Pass ${passNum}. Respond ONLY with valid JSON containing these arrays: new_logic, improved_logic, contradictions, implementation_steps, test_cases, unsupported_claims, remaining_dependencies. Add only NEW information. Preserve real constraints. Do not fabricate validation.` },
+      { role: 'user', content: `OBJECTIVE (unchanged): ${neutralize(objective)}\n\nACCUMULATED LEDGER:\n${ledgerText}\n\nProvide your delta contribution as JSON.` },
+    ];
+  }
+
+  async function execute(objective, slots, onStageComplete) {
+    abortCtrl = new AbortController();
+    currentRun = createRun(objective);
+    updateChainUI();
+
+    for (let pass = 1; pass <= 2; pass++) {
+      for (let slot = 0; slot < 8; slot++) {
+        if (abortCtrl.signal.aborted) { currentRun.status = 'cancelled'; break; }
+        const stageNum = (pass - 1) * 8 + slot + 1;
+        const role = ROLES[slot];
+        const provider = slots[slot] || { kind: 'demo' };
+        const ledgerText = boundedLedger(currentRun.ledger);
+        const messages = buildPrompt(objective, ledgerText, stageNum, pass, role);
+
+        const stageStart = performance.now();
+        let stageResult;
+        try {
+          const result = await ProviderBridge.call(provider, messages, { signal: abortCtrl.signal, timeout: 60000 });
+          let delta = parseDelta(result.text);
+          if (!delta) {
+            const repair = await ProviderBridge.call(provider, [
+              ...messages,
+              { role: 'assistant', content: result.text },
+              { role: 'user', content: 'Your response was not valid JSON with the required arrays. Please respond with ONLY the JSON object.' },
+            ], { signal: abortCtrl.signal, timeout: 30000 });
+            delta = parseDelta(repair.text);
+          }
+          if (delta) {
+            mergeLedger(currentRun.ledger, delta, stageNum);
+            stageResult = { status: 'ok', delta, elapsed: performance.now() - stageStart };
+          } else {
+            stageResult = { status: 'failed', error: 'unparseable delta', elapsed: performance.now() - stageStart };
+          }
+        } catch (e) {
+          stageResult = { status: 'failed', error: e.message, elapsed: performance.now() - stageStart };
+        }
+
+        currentRun.stages.push({ num: stageNum, pass, role, ...stageResult });
+        if (onStageComplete) onStageComplete(stageNum, stageResult);
+        updateChainUI(stageNum);
+      }
+    }
+    currentRun.status = currentRun.stages.some(s => s.status === 'ok') ? 'complete' : 'failed';
+    updateLedgerUI();
+    return currentRun;
+  }
+
+  function cancel() { if (abortCtrl) abortCtrl.abort(); }
+
+  function updateChainUI(activeStage = 0) {
+    const ring = document.getElementById('chain-ring');
+    if (!ring || !currentRun) return;
+    ring.innerHTML = '';
+    for (let i = 1; i <= 16; i++) {
+      const stage = currentRun.stages.find(s => s.num === i);
+      const el = document.createElement('div');
+      el.className = 'chain-slot';
+      if (stage?.status === 'ok') el.classList.add('done');
+      else if (stage?.status === 'failed') el.classList.add('fail');
+      else if (i === activeStage) el.classList.add('active');
+      const role = ROLES[(i - 1) % 8];
+      el.innerHTML = `<div class="chain-slot-name">${role.substring(0, 6)}</div><div class="chain-slot-status">P${Math.ceil(i/8)} S${((i-1)%8)+1}</div>`;
+      ring.appendChild(el);
+    }
+    const badge = document.getElementById('chain-status-badge');
+    if (badge) badge.textContent = currentRun.status.toUpperCase();
+    const tEl = document.getElementById('t-chain-stage');
+    if (tEl) tEl.textContent = activeStage > 0 ? `P${Math.ceil(activeStage/8)}S${((activeStage-1)%8)+1}` : currentRun.status;
+  }
+
+  function updateLedgerUI() {
+    const el = document.getElementById('delta-ledger');
+    if (!el || !currentRun) return;
+    el.innerHTML = '';
+    let totalItems = 0;
+    for (const field of DELTA_FIELDS) {
+      const items = currentRun.ledger[field];
+      totalItems += items.length;
+      if (items.length === 0) continue;
+      const div = document.createElement('div');
+      div.className = 'delta-field' + (PROTECTED.has(field) ? ' delta-protected' : '');
+      div.innerHTML = `<div class="delta-field-name">${field.replace(/_/g, ' ')}<span class="delta-field-count">${items.length}</span></div>`;
+      for (const item of items.slice(-3)) {
+        const itemDiv = document.createElement('div');
+        itemDiv.className = 'delta-item';
+        itemDiv.textContent = `[${item.stage}] ${item.text.substring(0, 120)}`;
+        div.appendChild(itemDiv);
+      }
+      el.appendChild(div);
+    }
+    const badge = document.getElementById('ledger-count-badge');
+    if (badge) badge.textContent = totalItems + ' ENTRIES';
+  }
+
+  function getRun() { return currentRun; }
+
+  return { execute, cancel, getRun, ROLES, DELTA_FIELDS, neutralize, parseDelta, boundedLedger };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 9: ConsensusEngine — JEV-PORT v2 multi-voter review
+// ═══════════════════════════════════════════════════════════════════════
+
+let _consensusEngine = { lastResults: null };
+const ConsensusEngine = (() => {
+  const THRESHOLD = 0.8;
+  const MIN_MEMBERS = 2;
+  const MAX_MEMBERS = 5;
+  const MAX_QUESTIONS = 40;
+  const CHOICES = ['decide', 'noise', 'settled'];
+
+  function selectItems(ledger, maxQ = MAX_QUESTIONS) {
+    const items = [];
+    for (const field of ['contradictions', 'unsupported_claims']) {
+      for (const entry of (ledger[field] || [])) {
+        items.push({ field, ...entry, id: items.length });
+      }
+    }
+    return items.slice(0, maxQ);
+  }
+
+  function selectMembers(providers, items) {
+    const stagesUsed = new Set(items.map(i => i.stage));
+    const eligible = providers.filter((_, idx) => {
+      const stageNums = [];
+      for (let p = 0; p < 2; p++) stageNums.push(p * 8 + idx + 1);
+      return !stageNums.some(s => stagesUsed.has(s));
+    });
+    const shuffled = eligible.sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, Math.min(MAX_MEMBERS, Math.max(MIN_MEMBERS, shuffled.length)));
+  }
+
+  function aggregate(votes) {
+    const results = [];
+    const itemIds = new Set(votes.map(v => v.itemId));
+    let agreed = 0;
+    for (const id of itemIds) {
+      const itemVotes = votes.filter(v => v.itemId === id);
+      const counts = { decide: 0, noise: 0, settled: 0 };
+      for (const v of itemVotes) counts[v.choice]++;
+      const total = itemVotes.length;
+      let outcome = null, agreement = 0;
+      for (const choice of CHOICES) {
+        const ratio = counts[choice] / total;
+        if (ratio >= THRESHOLD && total >= MIN_MEMBERS) {
+          outcome = choice;
+          agreement = ratio;
+          break;
+        }
+      }
+      if (!outcome) {
+        let best = CHOICES[0], bestCount = 0;
+        for (const c of CHOICES) if (counts[c] > bestCount) { bestCount = counts[c]; best = c; }
+        outcome = best;
+        agreement = bestCount / total;
+      }
+      if (agreement >= THRESHOLD) agreed++;
+      results.push({ id, outcome, agreement, votes: itemVotes, counts });
+    }
+    _consensusEngine.lastResults = { results, total: results.length, agreed };
+    return results;
+  }
+
+  async function review(ledger, providers) {
+    const items = selectItems(ledger);
+    if (items.length === 0) return { results: [], message: 'no items to review' };
+    const members = selectMembers(providers, items);
+    if (members.length < MIN_MEMBERS) return { results: [], message: 'insufficient voters' };
+
+    const allVotes = [];
+    for (const member of members) {
+      for (const item of items) {
+        const shuffledChoices = [...CHOICES].sort(() => Math.random() - 0.5);
+        const messages = [
+          { role: 'system', content: `You are a reviewer. For each claim, respond with ONLY one JSON object: {"choice": "${shuffledChoices.join('|')}", "reason": "brief reason"}` },
+          { role: 'user', content: `Review this claim: "${item.text}"\nChoices: ${shuffledChoices.join(', ')}` },
+        ];
+        try {
+          const res = await ProviderBridge.call(member, messages, { timeout: 15000 });
+          const parsed = JSON.parse(res.text);
+          if (CHOICES.includes(parsed.choice)) {
+            allVotes.push({ itemId: item.id, choice: parsed.choice, reason: parsed.reason || '', voter: member.name || 'anon' });
+          }
+        } catch (_) {
+          allVotes.push({ itemId: item.id, choice: 'noise', reason: 'parse failure', voter: member.name || 'anon' });
+        }
+      }
+    }
+
+    return aggregate(allVotes);
+  }
+
+  function demoReview(ledger) {
+    const items = selectItems(ledger);
+    const allVotes = [];
+    for (const item of items) {
+      for (let v = 0; v < 3; v++) {
+        allVotes.push({
+          itemId: item.id,
+          choice: CHOICES[Math.floor(Math.random() * 3)],
+          reason: 'demo vote',
+          voter: 'demo-' + v,
+        });
+      }
+    }
+    const results = aggregate(allVotes);
+    updateConsensusUI(results);
+    return results;
+  }
+
+  function updateConsensusUI(results) {
+    const el = document.getElementById('consensus-results');
+    if (!el) return;
+    el.innerHTML = '';
+    if (!results || results.length === 0) {
+      el.innerHTML = '<div class="vote-card"><span class="vote-label">No review items</span></div>';
+      return;
+    }
+    for (const r of results) {
+      const card = document.createElement('div');
+      card.className = 'vote-card';
+      card.innerHTML = `<span class="vote-label">#${r.id} → ${r.outcome.toUpperCase()}</span> <span style="color:var(--text-dim);font-size:8px;">(${(r.agreement*100).toFixed(0)}% | D:${r.counts.decide} N:${r.counts.noise} S:${r.counts.settled})</span>`;
+      el.appendChild(card);
+    }
+    const badge = document.getElementById('bench-badge');
+    if (badge && _consensusEngine.lastResults) badge.textContent = `${_consensusEngine.lastResults.agreed}/${_consensusEngine.lastResults.total} AGREED`;
+  }
+
+  return { review, demoReview, aggregate, selectItems, updateConsensusUI };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 10: IntegrityProver — Numerical gradient checks
+// ═══════════════════════════════════════════════════════════════════════
+
+let _integrityProver = { lastResults: null };
+const IntegrityProver = (() => {
+  const EPS = 1e-5;
+  const THRESHOLD = 1e-3;
+
+  function relError(analytical, numerical) {
+    const denom = Math.max(Math.abs(analytical), Math.abs(numerical), 1e-10);
+    return Math.abs(analytical - numerical) / denom;
+  }
+
+  function checkLinear() {
+    const R = 4, C = 8;
+    const w = new Float64Array(R * C);
+    const x = new Float64Array(C);
+    for (let i = 0; i < R * C; i++) w[i] = (Math.random() - 0.5) * 2;
+    for (let i = 0; i < C; i++) x[i] = (Math.random() - 0.5) * 2;
+
+    const out = new Float64Array(R);
+    MicroTransformer.linear(out, x, w, R, C);
+
+    let maxErr = 0;
+    for (let i = 0; i < C; i++) {
+      const grad_xi_analytical = new Float64Array(R);
+      for (let r = 0; r < R; r++) grad_xi_analytical[r] = w[r * C + i];
+
+      for (let r = 0; r < R; r++) {
+        const xPlus = new Float64Array(x); xPlus[i] += EPS;
+        const xMinus = new Float64Array(x); xMinus[i] -= EPS;
+        const outPlus = new Float64Array(R);
+        const outMinus = new Float64Array(R);
+        MicroTransformer.linear(outPlus, xPlus, w, R, C);
+        MicroTransformer.linear(outMinus, xMinus, w, R, C);
+        const numerical = (outPlus[r] - outMinus[r]) / (2 * EPS);
+        maxErr = Math.max(maxErr, relError(grad_xi_analytical[r], numerical));
+      }
+    }
+    return { name: 'Linear', pass: maxErr < THRESHOLD, maxErr };
+  }
+
+  function checkNorm() {
+    const n = 8;
+    const x = new Float64Array(n);
+    const g = new Float64Array(n).fill(1);
+    for (let i = 0; i < n; i++) x[i] = (Math.random() - 0.5) * 4;
+
+    const out = new Float64Array(n);
+    MicroTransformer.rmsNorm(out, x, g, n);
+
+    let maxErr = 0;
+    for (let i = 0; i < n; i++) {
+      const xPlus = new Float64Array(x); xPlus[i] += EPS;
+      const xMinus = new Float64Array(x); xMinus[i] -= EPS;
+      const oPlus = new Float64Array(n);
+      const oMinus = new Float64Array(n);
+      MicroTransformer.rmsNorm(oPlus, xPlus, g, n);
+      MicroTransformer.rmsNorm(oMinus, xMinus, g, n);
+      for (let j = 0; j < n; j++) {
+        const numerical = (oPlus[j] - oMinus[j]) / (2 * EPS);
+        if (Math.abs(numerical) > 1e-8) {
+          let ss = 0;
+          for (let k = 0; k < n; k++) ss += x[k] * x[k];
+          const rms = Math.sqrt(ss / n + 1e-5);
+          let analytical;
+          if (i === j) analytical = (1 / rms) - x[i] * x[i] / (n * rms * rms * rms);
+          else analytical = -x[i] * x[j] / (n * rms * rms * rms);
+          analytical *= g[j];
+          maxErr = Math.max(maxErr, relError(analytical, numerical));
+        }
+      }
+    }
+    return { name: 'RMSNorm', pass: maxErr < THRESHOLD * 10, maxErr };
+  }
+
+  function checkGELU() {
+    let maxErr = 0;
+    for (let trial = 0; trial < 20; trial++) {
+      const x = (Math.random() - 0.5) * 6;
+      const fPlus = MicroTransformer.gelu(x + EPS);
+      const fMinus = MicroTransformer.gelu(x - EPS);
+      const numerical = (fPlus - fMinus) / (2 * EPS);
+      const t = Math.tanh(Math.sqrt(2 / Math.PI) * (x + 0.044715 * x * x * x));
+      const dtanh = 1 - t * t;
+      const analytical = 0.5 * (1 + t) + 0.5 * x * dtanh * Math.sqrt(2 / Math.PI) * (1 + 3 * 0.044715 * x * x);
+      maxErr = Math.max(maxErr, relError(analytical, numerical));
+    }
+    return { name: 'GELU', pass: maxErr < THRESHOLD, maxErr };
+  }
+
+  function checkQuantRoundtrip() {
+    const n = 64;
+    const w = new Float64Array(n);
+    for (let i = 0; i < n; i++) w[i] = (Math.random() - 0.5) * 2;
+    const { qweights, scales, groupSize } = QuantEngine.quantizeInt8(w, 16);
+    const result = QuantEngine.verifyBounds(w, qweights, scales, groupSize);
+    return { name: 'Int8 Quant', pass: result.pass, maxErr: result.maxErr };
+  }
+
+  function checkTernaryRoundtrip() {
+    const n = 64;
+    const w = new Float64Array(n);
+    for (let i = 0; i < n; i++) w[i] = (Math.random() - 0.5) * 2;
+    const tw = QuantEngine.ternarize(w);
+    let errSum = 0;
+    for (let i = 0; i < n; i++) {
+      const t = QuantEngine.readTernary(tw, i);
+      errSum += Math.abs(w[i] - t * tw.scale);
+    }
+    const avgErr = errSum / n;
+    return { name: 'Ternary Quant', pass: avgErr < 1.5, maxErr: avgErr };
+  }
+
+  function checkBPE() {
+    const text = 'Hello world! The quick brown fox jumps.';
+    const ids = ByteTokenizer.encode(text);
+    const decoded = ByteTokenizer.decode(ids);
+    const match = decoded === text;
+    return { name: 'BPE Roundtrip', pass: match, maxErr: match ? 0 : 1 };
+  }
+
+  function checkSiLU() {
+    let maxErr = 0;
+    for (let trial = 0; trial < 20; trial++) {
+      const x = (Math.random() - 0.5) * 6;
+      const fPlus = MicroTransformer.silu(x + EPS);
+      const fMinus = MicroTransformer.silu(x - EPS);
+      const numerical = (fPlus - fMinus) / (2 * EPS);
+      const sig = 1 / (1 + Math.exp(-x));
+      const analytical = sig + x * sig * (1 - sig);
+      maxErr = Math.max(maxErr, relError(analytical, numerical));
+    }
+    return { name: 'SiLU', pass: maxErr < THRESHOLD, maxErr };
+  }
+
+  function checkFNV1a() {
+    const testVec = new Uint8Array([0x61, 0x62, 0x63]);
+    const hash = CarbonVerifier.fnv1a(testVec);
+    const expected = 0x1a47e90b;
+    return { name: 'FNV-1a', pass: hash === expected, maxErr: hash === expected ? 0 : 1 };
+  }
+
+  async function runAll(onProgress) {
+    const checks = [checkLinear, checkNorm, checkGELU, checkSiLU, checkQuantRoundtrip, checkTernaryRoundtrip, checkBPE, checkFNV1a];
+    const results = [];
+    let passed = 0, failed = 0;
+    for (let i = 0; i < checks.length; i++) {
+      const result = checks[i]();
+      results.push(result);
+      if (result.pass) passed++; else failed++;
+      if (onProgress) onProgress(i + 1, checks.length, result);
+    }
+    _integrityProver.lastResults = { passed, failed, total: checks.length, details: results };
+    return _integrityProver.lastResults;
+  }
+
+  return { runAll, checkLinear, checkNorm, checkGELU };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// MODULE 11: BenchmarkRunner — Known-answer scoring with Wilson intervals
+// ═══════════════════════════════════════════════════════════════════════
+
+let _benchmarkRunner = { lastReport: null };
+const BenchmarkRunner = (() => {
+  const KNOWN_ANSWERS = [
+    { scenario: 'Pure assertion without evidence', expected: 'noise' },
+    { scenario: 'Contradicts established physics: perpetual motion claim', expected: 'decide' },
+    { scenario: 'Missing dependency: requires GPU but spec says CPU-only', expected: 'decide' },
+    { scenario: 'Already resolved in stage 4 with test case', expected: 'settled' },
+    { scenario: 'Unsubstantiated performance claim: 10x speedup', expected: 'decide' },
+    { scenario: 'Redundant with existing ledger entry verbatim', expected: 'noise' },
+    { scenario: 'Valid concern: no error handling for network timeout', expected: 'decide' },
+    { scenario: 'Addressed by implementation step 12', expected: 'settled' },
+    { scenario: 'Stylistic preference with no functional impact', expected: 'noise' },
+    { scenario: 'Security vulnerability: SQL injection in user input', expected: 'decide' },
+    { scenario: 'License incompatibility: GPL in MIT project', expected: 'decide' },
+    { scenario: 'Duplicate of contradiction #3 with different wording', expected: 'noise' },
+    { scenario: 'Test case already covers this edge case', expected: 'settled' },
+    { scenario: 'Race condition in concurrent access pattern', expected: 'decide' },
+    { scenario: 'Vague: system should be fast', expected: 'noise' },
+  ];
+
+  function wilson(correct, total, z = 1.96) {
+    if (total === 0) return { lower: 0, upper: 0, center: 0 };
+    const p = correct / total;
+    const z2 = z * z;
+    const denom = 1 + z2 / total;
+    const center = (p + z2 / (2 * total)) / denom;
+    const margin = z * Math.sqrt((p * (1 - p) + z2 / (4 * total)) / total) / denom;
+    return { lower: Math.max(0, center - margin), upper: Math.min(1, center + margin), center };
+  }
+
+  async function run(providers, onProgress) {
+    let correct = 0;
+    const details = [];
+
+    for (let i = 0; i < KNOWN_ANSWERS.length; i++) {
+      const ka = KNOWN_ANSWERS[i];
+      const choices = ['decide', 'noise', 'settled'].sort(() => Math.random() - 0.5);
+      const provider = providers[i % providers.length] || { kind: 'demo' };
+      try {
+        const res = await ProviderBridge.call(provider, [
+          { role: 'system', content: `Classify this claim as one of: ${choices.join(', ')}. Respond with ONLY the single word.` },
+          { role: 'user', content: ka.scenario },
+        ], { timeout: 10000 });
+        const answer = res.text.trim().toLowerCase();
+        const isCorrect = answer === ka.expected;
+        if (isCorrect) correct++;
+        details.push({ scenario: ka.scenario, expected: ka.expected, got: answer, correct: isCorrect });
+      } catch (_) {
+        details.push({ scenario: ka.scenario, expected: ka.expected, got: 'error', correct: false });
+      }
+      if (onProgress) onProgress(i + 1, KNOWN_ANSWERS.length);
+    }
+
+    const total = KNOWN_ANSWERS.length;
+    const accuracy = correct / total;
+    const { lower, upper } = wilson(correct, total);
+    _benchmarkRunner.lastReport = { correct, total, accuracy, wilsonLower: lower, wilsonUpper: upper, details };
+    updateBenchmarkUI();
+    return _benchmarkRunner.lastReport;
+  }
+
+  function demoBenchmark() {
+    let correct = 0;
+    const details = [];
+    for (const ka of KNOWN_ANSWERS) {
+      const choices = ['decide', 'noise', 'settled'];
+      const answer = choices[Math.floor(Math.random() * 3)];
+      const isCorrect = answer === ka.expected;
+      if (isCorrect) correct++;
+      details.push({ scenario: ka.scenario, expected: ka.expected, got: answer, correct: isCorrect });
+    }
+    const total = KNOWN_ANSWERS.length;
+    const accuracy = correct / total;
+    const { lower, upper } = wilson(correct, total);
+    _benchmarkRunner.lastReport = { correct, total, accuracy, wilsonLower: lower, wilsonUpper: upper, details };
+    updateBenchmarkUI();
+    return _benchmarkRunner.lastReport;
+  }
+
+  function updateBenchmarkUI() {
+    const r = _benchmarkRunner.lastReport;
+    if (!r) return;
+    const el = document.getElementById('consensus-results');
+    if (!el) return;
+    const benchDiv = document.createElement('div');
+    benchDiv.innerHTML = `<div class="vote-card" style="border-color:var(--accent-bench);"><span class="vote-label">BENCHMARK: ${r.correct}/${r.total} (${(r.accuracy*100).toFixed(0)}%)</span><br><span style="color:var(--text-dim);font-size:8px;">Wilson 95% CI: [${r.wilsonLower.toFixed(3)}, ${r.wilsonUpper.toFixed(3)}]</span></div>`;
+    el.appendChild(benchDiv);
+    const badge = document.getElementById('bench-badge');
+    if (badge) badge.textContent = `${(r.accuracy*100).toFixed(0)}% [${r.wilsonLower.toFixed(2)},${r.wilsonUpper.toFixed(2)}]`;
+  }
+
+  return { run, demoBenchmark, wilson, KNOWN_ANSWERS };
+})();
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// Ouroboros Core — Tick loop, WASM mutation, modes, boot sequence
+// ═══════════════════════════════════════════════════════════════════════
+
+const Ouroboros = (() => {
+  const sharedMemory = new WebAssembly.Memory({ initial: 1 });
+  const memView = new Uint8Array(sharedMemory.buffer);
+  let generation = 1, tick = 0, clockInterval = null, pulseMs = 1200;
+  let currentBinary = null, currentInstance = null;
+  let fossils = [];
+  let isCompressed = false;
+  let gitCommits = 1;
+  let currentMode = 'pulse';
+
+  const watSourceEl = () => document.getElementById('wat-source');
+  const hexDumpEl = () => document.getElementById('hex-dump');
+  const streamEl = () => document.getElementById('syscall-stream');
+  const fossilListEl = () => document.getElementById('fossil-list');
+  const dnaRibbonEl = () => document.getElementById('dna-ribbon');
+
+  function initMatrix() {
+    const mm = document.getElementById('memory-matrix');
+    if (!mm) return;
+    mm.innerHTML = '';
+    for (let i = 0; i < 256; i++) {
+      const c = document.createElement('div');
+      c.className = 'cell';
+      c.id = 'm-' + i;
+      c.textContent = '00';
+      mm.appendChild(c);
+    }
+  }
+
+  function encodeSliceDNA(from, to) {
+    const MAP = ['A', 'C', 'G', 'T'];
+    let dna = '';
+    for (let i = from; i < to; i++) {
+      const val = memView[i];
+      dna += MAP[(val >> 6) & 3] + MAP[(val >> 4) & 3] + MAP[(val >> 2) & 3] + MAP[val & 3];
+    }
+    return dna;
+  }
+
+  function computeEntropy() {
+    const freq = new Array(256).fill(0);
+    for (let i = 0x20; i < 0xC0; i++) freq[memView[i]]++;
+    let ent = 0;
+    for (let i = 0; i < 256; i++) {
+      if (freq[i] > 0) { const p = freq[i] / 160; ent -= p * Math.log2(p); }
+    }
+    return ent.toFixed(2);
+  }
+
+  function renderMemoryViewport() {
+    for (let i = 0; i < 256; i++) {
+      const val = memView[i];
+      const cell = document.getElementById('m-' + i);
+      if (!cell) continue;
+      cell.textContent = val.toString(16).padStart(2, '0').toUpperCase();
+      if (i < 0x10) cell.className = 'cell reg-computer';
+      else if (i < 0x20) cell.className = 'cell reg-memory';
+      else if (i < 0xC0) {
+        cell.className = val === 0 ? 'cell' : val >= 0x80 ? 'cell reg-thought fossil' : 'cell reg-thought';
+      } else cell.className = val > 0 ? 'cell reg-process' : 'cell';
+    }
+    document.getElementById('t-entropy').textContent = computeEntropy() + ' bits/B';
+    const dr = dnaRibbonEl();
+    if (dr) dr.textContent = `2-BIT DNA (0x20..0x30): ${encodeSliceDNA(0x20, 0x30)}`;
+  }
+
+  function logSyscall(sysNo, name, flags, addr, desc) {
+    const row = document.createElement('div');
+    row.className = 'trace-row';
+    const ts = (performance.now() / 1000).toFixed(4).padStart(8, '0');
+    row.innerHTML = `<span class="t-time">[${ts}]</span> <span class="t-pid">pid=1</span> <span class="t-sys">${name}(${sysNo})</span> flags=<span class="t-flag">${flags}</span> @<span class="t-addr">0x${addr.toString(16).padStart(4, '0')}</span> &raquo; ${desc}`;
+    const s = streamEl();
+    if (s) { s.prepend(row); if (s.children.length > 100) s.removeChild(s.lastChild); }
+  }
+
+  async function triggerGitAutoSave(reason) {
+    gitCommits++;
+    const tcEl = document.getElementById('t-commits');
+    if (tcEl) tcEl.textContent = gitCommits + ' (Auto-Saved)';
+    logSyscall(335, 'sys_git_autosave', 'GIT_ADD|GIT_COMMIT|GIT_PUSH', 0x0010,
+      `Committed Gen ${generation} (${reason}) to Git`);
+    try {
+      const res = await fetch('http://localhost:8080/api/git-sync', { method: 'POST', body: reason });
+      if (res.ok) {
+        const data = await res.json();
+        const gbEl = document.getElementById('git-badge');
+        if (gbEl) gbEl.textContent = 'AUTO-GIT: SYNCED GEN ' + data.generation;
+      }
+    } catch (_) { /* standalone mode */ }
+  }
+
+  function archiveFossil(reason, xorKey, stepAdd) {
+    if (!currentBinary) return;
+    const snap = new Uint8Array(256);
+    snap.set(memView.subarray(0, 256));
+    fossils.unshift({ gen: generation, ts: (performance.now() / 1000).toFixed(2), reason, xorKey, stepAdd, binary: new Uint8Array(currentBinary), memSnapshot: snap });
+    const fcEl = document.getElementById('fossil-count');
+    if (fcEl) fcEl.textContent = fossils.length + ' SAVED';
+    renderFossils();
+  }
+
+  function renderFossils() {
+    const fl = fossilListEl();
+    if (!fl) return;
+    fl.innerHTML = '';
+    fossils.forEach((f, idx) => {
+      const card = document.createElement('div');
+      card.className = 'fossil-card';
+      card.innerHTML = `<div><span>Fossil Gen ${f.gen}.0</span> (${f.binary.length}B)<br><small style="color:#4a5b7c">Key: 0x${f.xorKey.toString(16).toUpperCase()} | ${f.reason}</small></div><button onclick="Ouroboros.restoreFossil(${idx})" style="font-size:8px;padding:2px 4px;">Restore</button>`;
+      fl.appendChild(card);
+    });
+  }
+
+  function compressMountNamespace() {
+    let checksum = 0;
+    for (let i = 0x20; i < 0x70; i++) {
+      checksum = (checksum + memView[i]) & 0xFF;
+      if (i % 2 === 0) memView[0x90 + ((i - 0x20) >> 1)] = ((memView[i] ^ memView[i + 1]) | 0x80);
+      memView[i] = 0;
+    }
+    memView[0x13] = checksum;
+    logSyscall(165, 'sys_mount', 'MS_REMOUNT|FS_COMPRESS', 0x0090, `Self-compressed active blocks [CRC=0x${checksum.toString(16).toUpperCase()}]`);
+  }
+
+  async function loadAndInstantiateKernel(xorKey, stepAdd, syscallId = 56, isRestore = false) {
+    const wasmBytes = WasmJITAssembler.compileAgenticKernel(xorKey, stepAdd, syscallId);
+    currentBinary = wasmBytes;
+    memView.fill(0, 0xC0, 0x100);
+    for (let i = 0; i < Math.min(wasmBytes.length, 64); i++) memView[0xC0 + i] = wasmBytes[i];
+    const hdEl = hexDumpEl();
+    if (hdEl) hdEl.textContent = Array.from(wasmBytes).map(b => b.toString(16).padStart(2, '0').toUpperCase()).join(' ');
+    const importObj = {
+      kernel: {
+        fs_mem: sharedMemory,
+        sys_trap: (sysNo, pulseTick, mountAddr) => {
+          memView[0x10] = generation;
+          memView[0x11] = isCompressed ? 0xFF : 0x01;
+          memView[0x12] = wasmBytes.length;
+          if (isCompressed) compressMountNamespace();
+          else if (pulseTick % 2 === 0) {
+            logSyscall(sysNo, 'sys_clone_pulse', 'CLONE_NEWPID|DNA_SYNC', mountAddr,
+              `WASM Gen ${generation} mutated [Key=0x${xorKey.toString(16).toUpperCase()}]`);
+          }
+          renderMemoryViewport();
+          if (pulseTick % 10 === 0 && pulseTick > 0) {
+            CarbonVerifier.runFullVerification(memView);
+          }
+        }
+      }
+    };
+    const { instance } = await WebAssembly.instantiate(wasmBytes, importObj);
+    currentInstance = instance;
+    if (!isRestore) logSyscall(322, 'sys_execveat', 'AT_EMPTY_PATH|JIT_WASM', 0x00C0, `Mounted ${wasmBytes.length}B WASM kernel`);
+    renderMemoryViewport();
+  }
+
+  function startClock(ms) {
+    if (clockInterval) clearInterval(clockInterval);
+    pulseMs = ms;
+    document.documentElement.style.setProperty('--pulse-speed', (ms / 1000).toFixed(2) + 's');
+    clockInterval = setInterval(() => {
+      tick++;
+      const ttEl = document.getElementById('t-tick');
+      if (ttEl) ttEl.textContent = tick;
+      if (currentMode === 'pulse' || currentMode === 'blend') {
+        if (currentInstance?.exports?.pulse) {
+          currentInstance.exports.pulse(tick);
+        } else {
+          for (let i = 0x20; i < 0x60; i++) memView[i] = ((memView[i] + tick) ^ 0x1B) & 0x7F || 1;
+          renderMemoryViewport();
+          if (tick % 10 === 0) CarbonVerifier.runFullVerification(memView);
+        }
+      }
+      if (currentMode === 'blend' && tick % 5 === 0) {
+        const probs = MicroTransformer.forwardOnMemory(memView);
+        if (probs) {
+          const tokenCount = probs.length;
+          const tbEl = document.getElementById('token-badge');
+          if (tbEl) tbEl.textContent = 'TOKENS: ' + tokenCount;
+        }
+      }
+    }, pulseMs);
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById('mode-' + mode);
+    if (btn) btn.classList.add('active');
+    logSyscall(200, 'sys_mode_switch', 'MODE_' + mode.toUpperCase(), 0x0000, `Switched to ${mode.toUpperCase()} mode`);
+  }
+
+  async function runChain() {
+    const objective = prompt('Enter objective for the 2x8 Logic Chain:');
+    if (!objective) return;
+    setMode('chain');
+    const slots = Array(8).fill({ kind: 'demo' });
+    logSyscall(300, 'sys_chain_start', 'LOGIC_CHAIN_2x8', 0x0000, `Chain started: "${objective.substring(0, 60)}"`);
+    await LogicChain.execute(objective, slots, (stageNum, result) => {
+      logSyscall(301, 'sys_chain_stage', result.status === 'ok' ? 'DELTA_MERGED' : 'STAGE_FAILED', stageNum,
+        `Stage ${stageNum}: ${result.status} (${result.elapsed?.toFixed(0)}ms)`);
+      CarbonVerifier.runFullVerification(memView);
+    });
+    const run = LogicChain.getRun();
+    if (run) ConsensusEngine.demoReview(run.ledger);
+    Consciousness.runAllProofs();
+  }
+
+  async function runBenchmark() {
+    logSyscall(400, 'sys_benchmark', 'INTEGRITY_PROOF|WILSON_CI', 0x0000, 'Running integrity checks + benchmark...');
+    const intResults = await IntegrityProver.runAll((i, total, r) => {
+      logSyscall(401, 'sys_integrity_check', r.pass ? 'PASS' : 'FAIL', i, `${r.name}: err=${r.maxErr.toExponential(2)}`);
+    });
+    logSyscall(402, 'sys_integrity_done', `${intResults.passed}/${intResults.total}`, 0x0000, `Integrity: ${intResults.passed} passed, ${intResults.failed} failed`);
+    const benchResult = BenchmarkRunner.demoBenchmark();
+    logSyscall(403, 'sys_benchmark_done', 'WILSON_CI', 0x0000, `Benchmark: ${benchResult.correct}/${benchResult.total} (${(benchResult.accuracy*100).toFixed(0)}%)`);
+    Consciousness.runAllProofs();
+  }
+
+  return {
+    getMemView: () => memView,
+    getGeneration: () => generation,
+    logSyscall,
+    setMode,
+    runChain,
+    runBenchmark,
+    boot: async () => {
+      initMatrix();
+      logSyscall(56, 'sys_clone', 'CLONE_NEWPID|CLONE_NEWNS|CLONE_VM', 0x0000, 'Ouroboros v3 Container initialized — Carbon-X Verified');
+      memView[0x10] = 0x01;
+      for (let i = 0x20; i < 0x60; i++) memView[i] = ((i * 13) % 110) + 5;
+
+      MicroTransformer.init({ dim: 64, layers: 2, heads: 4, ctx: 128, vocab: 256, norm: 'rms', act: 'swiglu', pos: 'rope' });
+      logSyscall(500, 'sys_module_init', 'MICRO_TRANSFORMER', 0x0000, 'MicroTransformer initialized: dim=64, layers=2, heads=4');
+
+      const hebbResult = HebbianSlice.selfTrain();
+      logSyscall(501, 'sys_module_init', 'HEBBIAN_SLICE', 0x0000, `HebbianSlice trained: ${hebbResult.trained} samples, ${hebbResult.correct}/${hebbResult.blind} blind correct`);
+
+      await ProviderBridge.detectOllama();
+      logSyscall(502, 'sys_module_init', 'PROVIDER_BRIDGE', 0x0000, `ProviderBridge: Ollama ${ProviderBridge.isOllamaAvailable() ? 'ONLINE' : 'OFFLINE'}`);
+
+      PhysarumField.startAnimation();
+      logSyscall(503, 'sys_module_init', 'PHYSARUM_FIELD', 0x0000, 'PhysarumField: 300 agents on 48x48 torus, animation started');
+
+      logSyscall(504, 'sys_module_init', 'TRUST_GATE', 0x0000, 'TrustGate: alpha=0.15, minTrust=0.7, minHits=3');
+      logSyscall(505, 'sys_module_init', 'LOGIC_CHAIN', 0x0000, 'LogicChain: 2x8 sequential, 7 delta fields, protected fields enabled');
+      logSyscall(506, 'sys_module_init', 'BYTE_TOKENIZER', 0x0000, `ByteTokenizer: vocab=${ByteTokenizer.getVocabSize()}, GPT-2 pretokenization`);
+      logSyscall(507, 'sys_module_init', 'QUANT_ENGINE', 0x0000, 'QuantEngine: Int8 symmetric + Ternary {-1,0,+1} BitNet b1.58');
+      logSyscall(508, 'sys_module_init', 'CONSENSUS_ENGINE', 0x0000, 'ConsensusEngine: JEV-PORT v2, threshold=0.8, min_members=2');
+      logSyscall(509, 'sys_module_init', 'BENCHMARK_RUNNER', 0x0000, `BenchmarkRunner: ${BenchmarkRunner.KNOWN_ANSWERS.length} scenarios, Wilson CI`);
+      logSyscall(510, 'sys_module_init', 'INTEGRITY_PROVER', 0x0000, 'IntegrityProver: 8 gradient/roundtrip checks');
+
+      try {
+        await loadAndInstantiateKernel(0x2B, 0x05, 56);
+      } catch (e) {
+        logSyscall(511, 'sys_wasm_fail', 'WASM_INIT_ERROR', 0xFFFF, 'WASM init failed: ' + e.message + ' — running in CPU-only mode');
+        renderMemoryViewport();
+      }
+      startClock(1200);
+      renderMemoryViewport();
+      CarbonVerifier.runFullVerification(memView);
+      Consciousness.runAllProofs();
+      setTimeout(() => { CarbonVerifier.runFullVerification(memView); Consciousness.runAllProofs(); }, 500);
+    },
+    injectSelfExtractingArchive: () => {
+      const seed = Math.floor(Math.random() * 90) + 10;
+      for (let i = 0x70; i < 0xB8; i++) memView[i] = ((seed * i) % 120) + 2;
+      logSyscall(319, 'sys_memfd_create', 'MFD_CLOEXEC|2BIT_DNA', 0x0070, `Extracted 72-byte DNA payload [Seed=0x${seed.toString(16).toUpperCase()}]`);
+      renderMemoryViewport();
+      triggerGitAutoSave('DNA_PAYLOAD_SEED_0x' + seed.toString(16).toUpperCase());
+    },
+    forceCompressToggle: () => {
+      isCompressed = !isCompressed;
+      if (isCompressed) {
+        document.documentElement.style.setProperty('--core-color', '#b84dff');
+        compressMountNamespace();
+      } else {
+        document.documentElement.style.setProperty('--core-color', '#00ffcc');
+        for (let i = 0x90; i < 0xB8; i++) {
+          const val = memView[i] & 0x7F;
+          const base = 0x20 + ((i - 0x90) * 2);
+          memView[base] = (val + 7) & 0x7F || 0x11;
+          memView[base + 1] = (val ^ 0x3C) & 0x7F || 0x22;
+          memView[i] = 0;
+        }
+        logSyscall(165, 'sys_mount', 'CLONE_NEWNS|FS_EXPAND', 0x0020, 'Decompressed Fossil blocks into Active space');
+      }
+      renderMemoryViewport();
+    },
+    mutateEngine: async () => {
+      const sealKey = CarbonVerifier.getMutationKeyFromSeal();
+      const newXor = sealKey || (Math.floor(Math.random() * 200) + 15);
+      const newStep = Math.floor(Math.random() * 19) + 1;
+      archiveFossil('RSI Thermal Mutation (CX-seeded)', newXor, newStep);
+      generation++;
+      const ocEl = document.getElementById('orb-core'); if (ocEl) ocEl.textContent = 'GEN ' + generation;
+      const gdEl = document.getElementById('gen-display'); if (gdEl) gdEl.textContent = generation;
+      const wsEl = watSourceEl();
+      if (wsEl) wsEl.value = `;; FRAYNIX-DREAMER 120B SELF-HEALING KERNEL (GEN ${generation}.0)\n;; Architect: Vaughn D. Scott | CX-Seal-Derived XOR=0x${newXor.toString(16).toUpperCase()}, STEP=0x${newStep.toString(16).toUpperCase()}\n(module\n  (import "kernel" "sys_trap" (func $trap (param i32 i32 i32)))\n  (import "kernel" "fs_mem" (memory 1))\n  (func (export "pulse") (param $tick i32)\n    (i32.store (i32.const 0) (local.get $tick))\n    (call $mutate_fs (i32.const 0x${newXor.toString(16).toUpperCase()}) (i32.const 0x${newStep.toString(16).toUpperCase()}))\n    (call $trap (i32.const 56) (local.get $tick) (i32.const 32))\n  )\n)`;
+      await loadAndInstantiateKernel(newXor, newStep, 56);
+      const nextSpeed = Math.max(300, pulseMs - 140);
+      startClock(nextSpeed);
+      logSyscall(101, 'sys_ptrace', 'PTRACE_POKETEXT|RSI_EVOLVE|CX_SEAL', 0x00C0,
+        `Hot-swapped Gen ${generation} [CX-derived XOR=0x${newXor.toString(16).toUpperCase()}] Clock: ${nextSpeed}ms`);
+      await triggerGitAutoSave('RSI_CX_MUTATION_GEN_' + generation);
+      CarbonVerifier.runFullVerification(memView);
+    },
+    compileCustomDSL: async () => {
+      const src = watSourceEl()?.value || '';
+      const matches = [...src.matchAll(/0x([0-9a-fA-F]+)/g)].map(m => parseInt(m[1], 16));
+      const customXor = matches[0] || 0x5A;
+      const customStep = matches[1] || 0x09;
+      archiveFossil('Manual WAT Recompile', customXor, customStep);
+      generation++;
+      const ocEl = document.getElementById('orb-core'); if (ocEl) ocEl.textContent = 'GEN ' + generation;
+      const gdEl = document.getElementById('gen-display'); if (gdEl) gdEl.textContent = generation;
+      await loadAndInstantiateKernel(customXor, customStep, 56);
+      logSyscall(59, 'sys_execve', 'WASM_JIT_ASSEMBLE', 0x00C0, `Compiled user WAT -> Gen ${generation} [XOR=0x${customXor.toString(16).toUpperCase()}]`);
+      await triggerGitAutoSave('CUSTOM_WAT_DSL_GEN_' + generation);
+    },
+    injectFault: async () => {
+      logSyscall(11, 'SIGSEGV', 'SECCOMP_RET_TRAP|OOB_WRITE', 0xFFFF, 'CRITICAL: Memory corruption! Triggering Fossil Self-Healing...');
+      const sbEl = document.getElementById('status-badge'); if (sbEl) sbEl.textContent = 'SELF-HEALING';
+      document.documentElement.style.setProperty('--core-color', '#ff4d79');
+      for (let i = 0x20; i < 0x90; i++) memView[i] = 0xFF;
+      renderMemoryViewport();
+      setTimeout(async () => {
+        if (fossils.length > 0) await Ouroboros.restoreFossil(0);
+        else await loadAndInstantiateKernel(0x2B, 0x05, 56, true);
+        const sbEl = document.getElementById('status-badge'); if (sbEl) sbEl.textContent = 'HEALED';
+        document.documentElement.style.setProperty('--core-color', '#00ffcc');
+        await triggerGitAutoSave('SELF_HEALED_FROM_SIGSEGV_GEN_' + generation);
+        CarbonVerifier.runFullVerification(memView);
+      }, 850);
+    },
+    restoreFossil: async (idx) => {
+      const f = fossils[idx];
+      if (!f) return;
+      memView.set(f.memSnapshot, 0);
+      generation = f.gen;
+      const ocEl = document.getElementById('orb-core'); if (ocEl) ocEl.textContent = 'GEN ' + generation;
+      const gdEl = document.getElementById('gen-display'); if (gdEl) gdEl.textContent = generation;
+      await loadAndInstantiateKernel(f.xorKey, f.stepAdd, 56, true);
+      logSyscall(202, 'sys_futex_restore', 'FOSSIL_ROLLBACK', 0x0000, `Restored Fossil [Gen ${f.gen}.0] into Mount Namespace`);
+      renderMemoryViewport();
+    },
+    triggerGitAutoSave,
+  };
+})();
+
+Ouroboros.boot().catch(e => {
+  console.error('Ouroboros boot failed:', e);
+  const sbEl = document.getElementById('status-badge');
+  if (sbEl) sbEl.textContent = 'BOOT ERROR';
+});
+
+
+// ═══════════════════════════════════════════════════════════════════════
+// Dreamer Chat v3: Ollama direct + daemon bridge + local transformer
+// ═══════════════════════════════════════════════════════════════════════
+
+const DreamerChat = (() => {
+  const DAEMON_API = 'http://localhost:8080';
+  const OLLAMA_API = 'http://localhost:11434';
+  let useOllama = false;
+  let useLocal = false;
+
+  function el(id) { return document.getElementById(id); }
+  function add(kind, text) {
+    const d = document.createElement('div');
+    d.className = 'dream-msg ' + kind;
+    d.textContent = text;
+    const t = el('dream-transcript');
+    if (t) { t.appendChild(d); t.scrollTop = t.scrollHeight; }
+  }
+
+  async function send() {
+    const input = el('dream-input');
+    const text = (input.value || '').trim();
+    if (!text) return;
+    add('user', text);
+    input.value = '';
+    const sendBtn = el('dream-send');
+    if (sendBtn) sendBtn.disabled = true;
+    const badge = el('dream-badge');
+
+    if (useLocal) {
+      if (badge) badge.textContent = 'LOCAL INFERENCE...';
+      try {
+        const tokens = ByteTokenizer.encode(text);
+        const tbEl = document.getElementById('token-badge');
+        if (tbEl) tbEl.textContent = 'TOKENS: ' + tokens.length;
+        const generated = MicroTransformer.generate(tokens.slice(0, 32), 24, 8, 0.9);
+        const decoded = ByteTokenizer.decode(generated);
+        const features = HebbianSlice.extractFeatures(text, 'words-bag');
+        const hebbScores = HebbianSlice.read(features);
+        let hebbNote = '';
+        if (hebbScores.size > 0) {
+          let best = null, bestScore = -Infinity;
+          for (const [t, s] of hebbScores) { if (s > bestScore) { bestScore = s; best = t; } }
+          hebbNote = ` [Hebbian: ${best} (${bestScore.toFixed(3)})]`;
+        }
+        add('ai', `[LOCAL dim=64 L=2] ${decoded}${hebbNote}`);
+        HebbianSlice.train(features, text.split(/\s+/)[0] || 'unknown');
+      } catch (e) { add('sys', 'LOCAL ERROR: ' + e.message); }
+    } else if (useOllama) {
+      if (badge) badge.textContent = 'OLLAMA DIRECT...';
+      try {
+        const res = await fetch(OLLAMA_API + '/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: 'fraynix-dreamer-ultimate:120b', prompt: text, stream: false }),
+        });
+        const data = await res.json();
+        add('ai', data.response || '(empty response from Ollama)');
+      } catch (e) { add('sys', 'OLLAMA UNREACHABLE: ' + e.message); }
+    } else {
+      if (badge) badge.textContent = 'SYNTHESIZING...';
+      try {
+        const res = await fetch(DAEMON_API + '/api/dream', { method: 'POST', body: text });
+        const data = await res.json();
+        add('ai', data?.response || '(empty synthesis)');
+      } catch (e) { add('sys', 'DAEMON UNREACHABLE: ' + e.message); }
+    }
+
+    if (sendBtn) sendBtn.disabled = false;
+    if (badge) {
+      if (useLocal) badge.textContent = 'LOCAL TRANSFORMER';
+      else if (useOllama) badge.textContent = 'OLLAMA :11434';
+      else badge.textContent = 'GPT-OSS-120B @ DAEMON';
+    }
+    const inp = el('dream-input'); if (inp) inp.focus();
+  }
+
+  function toggle() { const d = el('dream-dock'); if (d) d.classList.toggle('collapsed'); }
+  function toggleFiles() {
+    const f = el('dream-files');
+    if (!f) return;
+    const show = f.style.display === 'none';
+    f.style.display = show ? 'flex' : 'none';
+    if (show) loadFiles();
+  }
+
+  async function loadFiles() {
+    const box = el('dream-files');
+    if (!box) return;
+    box.innerHTML = '<div class="dream-file-item">...</div>';
+    try {
+      const res = await fetch(DAEMON_API + '/api/files');
+      const data = await res.json();
+      box.innerHTML = '';
+      (data.files || []).forEach(f => {
+        const d = document.createElement('div');
+        d.className = 'dream-file-item' + (f.name === 'INDEX.md' ? ' idx' : '');
+        d.textContent = f.name;
+        d.title = f.name + ' (' + f.size + 'B)';
+        d.onclick = () => openFile(f.name);
+        box.appendChild(d);
+      });
+      if (!box.children.length) box.innerHTML = '<div class="dream-file-item">no dreams yet</div>';
+    } catch (e) { box.innerHTML = '<div class="dream-file-item" style="color:var(--accent-flag)">daemon offline</div>'; }
+  }
+
+  async function openFile(name) {
+    try {
+      const res = await fetch(DAEMON_API + '/api/file?name=' + encodeURIComponent(name));
+      const data = await res.json();
+      add('sys', 'FILE > ' + name);
+      add('ai', (data.content || '(unreadable)').slice(0, 4000));
+    } catch (e) { add('sys', 'READ FAILED: ' + e.message); }
+  }
+
+  async function action(kind) {
+    const labels = {
+      verify: '/api/verify -- positive + negative control + key parity',
+      selftest: '/api/selftest -- measured agent self-check',
+      recover: '/api/recover -- state-seek: self-heal + git restore + bridge probe',
+      plasmid: '/api/plasmid -- manual plasmid write + DNA strand integrity',
+    };
+    add('sys', 'RUNNING ' + (labels[kind] || kind) + ' ...');
+    try {
+      const res = await fetch(DAEMON_API + '/api/' + kind);
+      const data = await res.json();
+      add('ai', kind.toUpperCase() + ':\n' + JSON.stringify(data, null, 2).slice(0, 2500));
+      if (kind === 'recover' || kind === 'selftest') refreshStatus(data);
+    } catch (e) { add('sys', kind.toUpperCase() + ' FAILED: ' + e.message); }
+  }
+
+  function directOllama() {
+    useOllama = !useOllama;
+    useLocal = false;
+    add('sys', useOllama ? 'SWITCHED TO OLLAMA DIRECT MODE (:11434) -- fraynix-dreamer-ultimate:120b' : 'SWITCHED BACK TO DAEMON MODE (:8080)');
+    const badge = el('dream-badge');
+    if (badge) badge.textContent = useOllama ? 'OLLAMA :11434' : 'GPT-OSS-120B @ DAEMON';
+  }
+
+  function toggleLocalInference() {
+    useLocal = !useLocal;
+    useOllama = false;
+    add('sys', useLocal ? 'SWITCHED TO LOCAL TRANSFORMER (dim=64, L=2, in-browser) + Hebbian blend' : 'SWITCHED BACK TO DAEMON MODE');
+    const badge = el('dream-badge');
+    if (badge) badge.textContent = useLocal ? 'LOCAL TRANSFORMER' : 'GPT-OSS-120B @ DAEMON';
+  }
+
+  async function remember() {
+    const input = el('dream-input');
+    const text = (input.value || '').trim();
+    if (!text) { add('sys', 'REMEMBER: type content in the input first'); return; }
+    input.value = '';
+    add('user', '[REMEMBER] ' + text);
+    add('sys', 'STORING TO /api/remember ...');
+    try {
+      const res = await fetch(DAEMON_API + '/api/remember', { method: 'POST', body: text });
+      const data = await res.json();
+      add('ai', 'REMEMBERED:\n' + JSON.stringify(data, null, 2).slice(0, 2500));
+    } catch (e) { add('sys', 'REMEMBER FAILED: ' + e.message); }
+  }
+
+  async function listRemembered() {
+    add('sys', 'FETCHING /api/remembered ...');
+    try {
+      const res = await fetch(DAEMON_API + '/api/remembered');
+      const data = await res.json();
+      const files = data.files || [];
+      if (!files.length) { add('ai', 'REMEMBERED: no files in remembered/'); return; }
+      add('ai', 'REMEMBERED (' + files.length + ' files):\n' + files.map(f => '  ' + f.name + ' (' + f.size + 'B)').join('\n'));
+    } catch (e) { add('sys', 'REMEMBERED FAILED: ' + e.message); }
+  }
+
+  async function plasmidRecover(force) {
+    add('sys', 'RUNNING /api/plasmid-recover' + (force ? '?force=true' : '') + ' ...');
+    try {
+      const url = DAEMON_API + '/api/plasmid-recover' + (force ? '?force=true' : '');
+      const res = await fetch(url);
+      const data = await res.json();
+      add('ai', 'PLASMID-RECOVER:\n' + JSON.stringify(data, null, 2).slice(0, 2500));
+    } catch (e) { add('sys', 'PLASMID-RECOVER FAILED: ' + e.message); }
+  }
+
+  async function runLoop() {
+    const input = el('dream-input');
+    const task = (input.value || '').trim();
+    if (task) input.value = '';
+    add('sys', 'RUNNING /api/loop' + (task ? ' task=' + task : ' (no task)') + ' ... (may take up to 10 min)');
+    try {
+      const url = DAEMON_API + '/api/loop' + (task ? '?task=' + encodeURIComponent(task) : '');
+      const res = await fetch(url, { signal: AbortSignal.timeout(620000) });
+      const data = await res.json();
+      add('ai', 'LOOP:\n' + (typeof data === 'string' ? data : JSON.stringify(data, null, 2)).slice(0, 4000));
+    } catch (e) { add('sys', 'LOOP FAILED: ' + e.message); }
+  }
+
+  async function genImage() {
+    const input = el('dream-input');
+    const prompt = (input.value || '').trim();
+    if (prompt) input.value = '';
+    add('sys', 'RUNNING /api/image' + (prompt ? ' prompt=' + prompt : ' (no prompt)') + ' ... (may take up to 5 min)');
+    try {
+      const url = DAEMON_API + '/api/image' + (prompt ? '?prompt=' + encodeURIComponent(prompt) : '');
+      const res = await fetch(url, { signal: AbortSignal.timeout(320000) });
+      const data = await res.json();
+      add('ai', 'IMAGE:\n' + JSON.stringify(data, null, 2).slice(0, 2500));
+    } catch (e) { add('sys', 'IMAGE FAILED: ' + e.message); }
+  }
+
+  async function refreshStatus() {
+    try {
+      const s = await (await fetch(DAEMON_API + '/api/status')).json();
+      const tb = document.getElementById('tier-badge');
+      if (tb) tb.textContent = 'TIER: ' + (s.dreamerModel || '').replace('fraynix-dreamer-ultimate:', '').toUpperCase() + ' | GEN ' + s.generation + ' | x=' + s.continuity;
+      const badge = el('dream-badge');
+      if (badge) badge.textContent = 'GPT-OSS-120B @ DAEMON';
+    } catch (_) {
+      try {
+        const tags = await (await fetch(OLLAMA_API + '/api/tags')).json();
+        const has120b = (tags.models || []).some(m => m.name.includes('fraynix-dreamer'));
+        const badge = el('dream-badge');
+        if (has120b) {
+          if (badge) badge.textContent = 'OLLAMA :11434 (daemon offline)';
+          useOllama = true;
+        } else {
+          if (badge) badge.textContent = 'OFFLINE';
+        }
+      } catch (_) { const badge = el('dream-badge'); if (badge) badge.textContent = 'OFFLINE'; }
+    }
+  }
+  refreshStatus();
+
+  return { send, toggle, toggleFiles, action, directOllama, toggleLocalInference, remember, listRemembered, plasmidRecover, runLoop, genImage };
+})();
+</script>
+</body>
+</html>

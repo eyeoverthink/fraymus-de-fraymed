@@ -1,0 +1,10 @@
+Set sh = CreateObject("WScript.Shell")
+sh.Environment("PROCESS")("GIT_EXE") = "C:\Program Files\Git\cmd\git.exe"
+sh.Environment("PROCESS")("PY_EXE") = "python"
+sh.Environment("PROCESS")("DREAMER_MODEL") = "fraynix-dreamer-ultimate:120b"
+sh.Environment("PROCESS")("TRYME_LOOP_MODEL") = "fraynix-dreamer-ultimate:8b"
+' Set secrets in the environment before launch — do not hardcode them here.
+sh.Environment("PROCESS")("GEMINI_API_KEY") = ""
+sh.Environment("PROCESS")("FRAYMUS_URL") = "http://127.0.0.1:8000"
+sh.Environment("PROCESS")("FRAYMUS_TOKEN") = ""
+sh.Run """java"" -cp "".\src"" FraymusDreamer120BDaemon ""%CD%""", 0, False

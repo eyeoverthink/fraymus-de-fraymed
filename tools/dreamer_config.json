@@ -1,0 +1,7 @@
+{
+  "draft_model": "fraynix-dreamer-ultimate:8b",
+  "deep_model": "fraynix-ultimate:120b",
+  "vps_fallback_model": "fraynix-dreamer-ultimate:3b",
+  "threshold": 0.7,
+  "note": "tier switch targets; updated when cadence confirms the persona tags and the fused 120b lands locally"
+}

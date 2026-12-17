@@ -1,0 +1,9 @@
+{
+ "error_class": "RuntimeError",
+ "error": "ollama chat failed after 3 attempts: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>",
+ "task": "salvage-path probe: read ledger then plan",
+ "model": "fraynix-dreamer-ultimate:8b",
+ "steps": [],
+ "files": [],
+ "law": "salvage-on-crash: revived agent loses nothing (strix execution.py:199)"
+}

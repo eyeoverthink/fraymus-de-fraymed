@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trust-Gated Ternary Engine — Physarum Substrate</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+  /* Layout: split-screen — canvas left, metrics right; stacks on mobile */
+  :root {
+    --bg: #0a0c10;
+    --surface: #12151c;
+    --surface-raised: #1a1e28;
+    --border: #252a36;
+    --fg: #d0d5e0;
+    --fg-dim: #5a6478;
+    --inhibit: #e85d75;
+    --neutral: #2a2f3c;
+    --activate: #3dd68c;
+    --trust: #5b8def;
+    --accent: #c084fc;
+    --warn: #f0a050;
+    --font-display: 'Space Mono', monospace;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: var(--activate);
+  }
+  .subtitle {
+    font-size: 12px;
+    color: var(--fg-dim);
+  }
+  .ip-line {
+    font-size: 10px;
+    color: var(--fg-dim);
+    font-family: var(--font-display);
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+  @media (max-width: 800px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .canvas-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 400px;
+  }
+  .canvas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .canvas-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--fg);
+  }
+  .legend {
+    display: flex;
+    gap: 12px;
+    font-size: 11px;
+    color: var(--fg-dim);
+  }
+  .legend-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  canvas {
+    width: 100%;
+    flex: 1;
+    image-rendering: pixelated;
+    border-radius: 4px;
+    cursor: crosshair;
+  }
+
+  .metrics-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+  }
+  .panel-title {
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--fg-dim);
+    margin-bottom: 8px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: var(--fg-dim); }
+  .stat-val { font-family: var(--font-display); font-weight: 700; font-size: 13px; }
+  .stat-val.trust { color: var(--trust); }
+  .stat-val.activate { color: var(--activate); }
+  .stat-val.inhibit { color: var(--inhibit); }
+  .stat-val.accent { color: var(--accent); }
+
+  .big-stat {
+    text-align: center;
+    padding: 12px 8px;
+    background: var(--surface-raised);
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .big-stat .num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .big-stat .label {
+    font-size: 10px;
+    color: var(--fg-dim);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  .bar-wrap {
+    height: 6px;
+    background: var(--neutral);
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 6px 0;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.3s ease;
+  }
+
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  button {
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-raised);
+    color: var(--fg);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  button:hover { border-color: var(--activate); color: var(--activate); }
+  button.active { border-color: var(--activate); background: rgba(61,214,140,0.1); color: var(--activate); }
+  button.danger { border-color: var(--inhibit); color: var(--inhibit); }
+  button.danger:hover { background: rgba(232,93,117,0.1); }
+
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--fg-dim);
+    margin-bottom: 6px;
+  }
+  .slider-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--activate);
+    height: 4px;
+  }
+  .slider-val {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--fg);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  .sparkline-wrap {
+    height: 50px;
+    position: relative;
+    margin-top: 4px;
+  }
+  .sparkline-wrap canvas {
+    width: 100%;
+    height: 100%;
+    image-rendering: auto;
+  }
+
+  .ternary-strip {
+    display: flex;
+    gap: 1px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .trit {
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+  }
+  .trit.neg { background: var(--inhibit); }
+  .trit.zero { background: var(--neutral); }
+  .trit.pos { background: var(--activate); }
+
+  footer {
+    font-size: 10px;
+    color: var(--fg-dim);
+    text-align: center;
+    font-family: var(--font-display);
+    padding-top: 4px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Trust-Gated Ternary Computation Engine</h1>
+    <div class="subtitle">Physarum substrate with balanced ternary logic, pattern recognition, and trust-gated selective recomputation</div>
+  </div>
+  <div class="ip-line">Vaughn D. Scott / EYEOVERTHINK&reg; #6098807 / ephless llc</div>
+</header>
+
+<div class="main-grid">
+  <!-- LEFT: Canvas -->
+  <div class="canvas-wrap">
+    <div class="canvas-header">
+      <span class="canvas-label">Ternary Grid <span id="grid-dim" style="color:var(--fg-dim);font-weight:400;">64x64</span></span>
+      <div class="legend">
+        <span><i class="legend-swatch" style="background:var(--inhibit)"></i>-1 Inhibit</span>
+        <span><i class="legend-swatch" style="background:var(--neutral)"></i>0 Neutral</span>
+        <span><i class="legend-swatch" style="background:var(--activate)"></i>+1 Activate</span>
+        <span><i class="legend-swatch" style="background:var(--accent)"></i>Agent</span>
+      </div>
+    </div>
+    <canvas id="grid-canvas"></canvas>
+    <div class="canvas-header" style="margin-top:4px;">
+      <span style="font-size:10px; color:var(--fg-dim);">TICK: <span id="tick-display" style="color:var(--fg); font-family:var(--font-display);">0</span></span>
+      <span style="font-size:10px; color:var(--fg-dim);">GEN: <span id="gen-display" style="color:var(--accent); font-family:var(--font-display);">1</span></span>
+      <span style="font-size:10px; color:var(--fg-dim);">FPS: <span id="fps-display" style="color:var(--fg); font-family:var(--font-display);">--</span></span>
+    </div>
+  </div>
+
+  <!-- RIGHT: Metrics -->
+  <div class="metrics-col">
+    <!-- Trust Gate Efficiency -->
+    <div class="panel">
+      <div class="panel-title">Trust Gate Efficiency</div>
+      <div class="big-stat">
+        <div class="num" id="efficiency-num" style="color:var(--trust);">0%</div>
+        <div class="label">Decisions Reused via Trust</div>
+      </div>
+      <div class="bar-wrap">
+        <div class="bar-fill" id="efficiency-bar" style="width:0%; background:var(--trust);"></div>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Reused (trusted)</span>
+        <span class="stat-val activate" id="s-reused">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Computed (fresh)</span>
+        <span class="stat-val inhibit" id="s-computed">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Total decisions</span>
+        <span class="stat-val" id="s-total">0</span>
+      </div>
+    </div>
+
+    <!-- Pattern Dictionary -->
+    <div class="panel">
+      <div class="panel-title">Pattern Dictionary</div>
+      <div class="stat-row">
+        <span class="stat-label">Total patterns</span>
+        <span class="stat-val accent" id="s-patterns">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Trusted patterns</span>
+        <span class="stat-val activate" id="s-trusted">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Lookup hit rate</span>
+        <span class="stat-val trust" id="s-hitrate">0%</span>
+      </div>
+      <div class="panel-title" style="margin-top:8px;">Efficiency Over Time</div>
+      <div class="sparkline-wrap">
+        <canvas id="sparkline-canvas"></canvas>
+      </div>
+    </div>
+
+    <!-- Ternary Distribution -->
+    <div class="panel">
+      <div class="panel-title">Ternary Distribution</div>
+      <div class="stat-row">
+        <span class="stat-label">-1 (Inhibit)</span>
+        <span class="stat-val inhibit" id="s-neg">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">&nbsp;0 (Neutral)</span>
+        <span class="stat-val" id="s-zero">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">+1 (Activate)</span>
+        <span class="stat-val activate" id="s-pos">0</span>
+      </div>
+      <div class="panel-title" style="margin-top:8px;">Sample Neighborhood (5x5)</div>
+      <div class="ternary-strip" id="sample-patch"></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="panel">
+      <div class="panel-title">Controls</div>
+      <div class="slider-row">
+        <span>Trust threshold</span>
+        <input type="range" min="0.3" max="0.95" step="0.05" value="0.7" id="sl-trust">
+        <span class="slider-val" id="sv-trust">0.70</span>
+      </div>
+      <div class="slider-row">
+        <span>Scent fade</span>
+        <input type="range" min="0.8" max="0.99" step="0.01" value="0.94" id="sl-fade">
+        <span class="slider-val" id="sv-fade">0.94</span>
+      </div>
+      <div class="slider-row">
+        <span>Inhibit below</span>
+        <input type="range" min="-0.8" max="0" step="0.05" value="-0.3" id="sl-inhib">
+        <span class="slider-val" id="sv-inhib">-0.30</span>
+      </div>
+      <div class="slider-row">
+        <span>Activate above</span>
+        <input type="range" min="0" max="0.8" step="0.05" value="0.3" id="sl-activ">
+        <span class="slider-val" id="sv-activ">0.30</span>
+      </div>
+      <div class="controls">
+        <button id="btn-toggle" class="active" onclick="toggleRun()">Pause</button>
+        <button onclick="stepOnce()">Step</button>
+        <button onclick="resetTrust()" class="danger">Reset Trust</button>
+        <button onclick="mutateRandom()">Mutate</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  T<sub>t,l,i,j</sub> &isin; {-1, 0, +1} &mdash; Trust-Gated Ternary Computation &mdash; &copy; 2026 Vaughn D. Scott
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════
+// Trust-Gated Ternary Engine — Browser Runtime
+// Physarum substrate → ternary quantization → pattern fingerprinting →
+// trust-gated decision reuse → selective recomputation
+// ═══════════════════════════════════════════════════════════════════════
+
+const W = 80, H = 80;
+const AGENT_COUNT = Math.floor(W * H * 0.35);
+const KERNEL = [[1,1,1],[1,4,1],[1,1,1]];
+const KERNEL_SUM = 12;
+
+// State
+let scent = [], ternary = [], agents = [];
+let tick = 0, generation = 1, running = true;
+let scentAmount = 4, scentFade = 0.94;
+let trustThreshold = 0.7, inhibitTh = -0.3, activateTh = 0.3;
+let efficiencyHistory = [];
+
+// Metrics
+let totalReused = 0, totalComputed = 0;
+
+// Pattern dictionary
+const patterns = new Map();
+let dictLookups = 0, dictHits = 0;
+
+function fnv1a(trits) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < trits.length; i++) {
+    h ^= (trits[i] + 1);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+}
+
+function initGrid() {
+  scent = []; ternary = [];
+  for (let r = 0; r < H; r++) {
+    scent[r] = new Float64Array(W);
+    ternary[r] = new Int8Array(W);
+    for (let c = 0; c < W; c++) scent[r][c] = (Math.random() - 0.5) * 2;
+  }
+  agents = [];
+  for (let i = 0; i < AGENT_COUNT; i++) {
+    agents.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      heading: Math.random() * Math.PI * 2,
+      lastDec: 0,
+      reused: 0,
+      computed: 0,
+    });
+  }
+  tick = 0; generation = 1;
+  totalReused = 0; totalComputed = 0;
+  patterns.clear();
+  dictLookups = 0; dictHits = 0;
+  efficiencyHistory = [];
+}
+
+function quantizeGrid() {
+  let maxAbs = 0;
+  for (let r = 0; r < H; r++)
+    for (let c = 0; c < W; c++)
+      maxAbs = Math.max(maxAbs, Math.abs(scent[r][c]));
+  const scale = maxAbs > 0 ? 1 / maxAbs : 1;
+  for (let r = 0; r < H; r++)
+    for (let c = 0; c < W; c++) {
+      const v = scent[r][c] * scale;
+      ternary[r][c] = v <= inhibitTh ? -1 : v >= activateTh ? 1 : 0;
+    }
+}
+
+function sense(a, offset) {
+  const dist = 8;
+  const sx = a.x + dist * Math.cos(a.heading + offset);
+  const sy = a.y + dist * Math.sin(a.heading + offset);
+  const gx = ((Math.floor(sx) % W) + W) % W;
+  const gy = ((Math.floor(sy) % H) + H) % H;
+  return scent[gy][gx];
+}
+
+function decide(a) {
+  const l = sense(a, 0.2 * Math.PI);
+  const c = sense(a, 0);
+  const r = sense(a, -0.2 * Math.PI);
+  if (l > r && l > c) return -1;
+  if (r > l && r > c) return +1;
+  return 0;
+}
+
+function extractPatch(cx, cy) {
+  const R = 2, size = 25;
+  const p = new Int8Array(size);
+  let idx = 0;
+  for (let dy = -R; dy <= R; dy++)
+    for (let dx = -R; dx <= R; dx++) {
+      const gy = ((cy + dy) % H + H) % H;
+      const gx = ((cx + dx) % W + W) % W;
+      p[idx++] = ternary[gy][gx];
+    }
+  return p;
+}
+
+function tritsMatch(a, b) {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+function engineStep() {
+  tick++;
+  quantizeGrid();
+
+  let tickReused = 0, tickComputed = 0;
+  const turnAngle = 0.2 * Math.PI;
+
+  for (const a of agents) {
+    const patch = extractPatch(Math.floor(a.x), Math.floor(a.y));
+    const fp = fnv1a(patch);
+    dictLookups++;
+
+    const pat = patterns.get(fp);
+    let dec;
+
+    if (pat && tritsMatch(pat.trits, patch) && pat.trust >= trustThreshold && pat.hits >= 3) {
+      dec = pat.outcome;
+      tickReused++;
+      a.reused++;
+      // Spot-check 10%
+      if (Math.random() < 0.1) {
+        const actual = decide(a);
+        const matched = actual === dec;
+        pat.hits++;
+        const alpha = 0.15;
+        pat.trust = pat.trust * (1 - alpha) + (matched ? 1 : 0) * alpha;
+      }
+      dictHits++;
+    } else {
+      dec = decide(a);
+      tickComputed++;
+      a.computed++;
+      if (pat && tritsMatch(pat.trits, patch)) {
+        const matched = dec === pat.outcome;
+        pat.hits++;
+        pat.trust = pat.trust * 0.85 + (matched ? 1 : 0) * 0.15;
+      } else if (patterns.size < 4096) {
+        patterns.set(fp, { trits: Int8Array.from(patch), outcome: dec, trust: 0.5, hits: 1 });
+      }
+    }
+
+    a.lastDec = dec;
+    if (dec === -1) a.heading += turnAngle;
+    else if (dec === +1) a.heading -= turnAngle;
+    else if (Math.random() < 0.05) a.heading += (Math.random() - 0.5) * turnAngle * 0.5;
+
+    a.x = ((a.x + Math.cos(a.heading)) % W + W) % W;
+    a.y = ((a.y + Math.sin(a.heading)) % H + H) % H;
+
+    const gx = ((Math.floor(a.x) % W) + W) % W;
+    const gy = ((Math.floor(a.y) % H) + H) % H;
+    scent[gy][gx] += scentAmount;
+  }
+
+  totalReused += tickReused;
+  totalComputed += tickComputed;
+
+  // Diffuse
+  const temp = [];
+  for (let r = 0; r < H; r++) temp[r] = new Float64Array(W);
+  for (let r = 0; r < H; r++)
+    for (let c = 0; c < W; c++) {
+      let sum = 0;
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          const nr = ((r + dr) % H + H) % H;
+          const nc = ((c + dc) % W + W) % W;
+          sum += scent[nr][nc] * KERNEL[dr + 1][dc + 1];
+        }
+      temp[r][c] = sum / KERNEL_SUM;
+    }
+  for (let r = 0; r < H; r++)
+    for (let c = 0; c < W; c++) scent[r][c] = temp[r][c] * scentFade;
+
+  // Track efficiency
+  if (tick % 5 === 0) {
+    const total = tickReused + tickComputed;
+    efficiencyHistory.push(total > 0 ? tickReused / total : 0);
+    if (efficiencyHistory.length > 100) efficiencyHistory.shift();
+  }
+}
+
+// ═══ RENDERING ═══
+
+const gridCanvas = document.getElementById('grid-canvas');
+const gridCtx = gridCanvas.getContext('2d');
+const sparkCanvas = document.getElementById('sparkline-canvas');
+const sparkCtx = sparkCanvas.getContext('2d');
+
+function resizeCanvases() {
+  const rect = gridCanvas.parentElement.getBoundingClientRect();
+  const side = Math.min(rect.width - 24, 600);
+  gridCanvas.width = W;
+  gridCanvas.height = H;
+  gridCanvas.style.maxHeight = side + 'px';
+
+  const sRect = sparkCanvas.parentElement.getBoundingClientRect();
+  sparkCanvas.width = sRect.width;
+  sparkCanvas.height = 50;
+}
+
+function renderGrid() {
+  const img = gridCtx.createImageData(W, H);
+  for (let r = 0; r < H; r++) {
+    for (let c = 0; c < W; c++) {
+      const idx = (r * W + c) * 4;
+      const t = ternary[r][c];
+      if (t === -1) { img.data[idx] = 232; img.data[idx+1] = 93; img.data[idx+2] = 117; }
+      else if (t === 1) { img.data[idx] = 61; img.data[idx+1] = 214; img.data[idx+2] = 140; }
+      else { img.data[idx] = 30; img.data[idx+1] = 35; img.data[idx+2] = 48; }
+      img.data[idx+3] = 255;
+    }
+  }
+  // Draw agents on top
+  for (const a of agents) {
+    const gx = Math.floor(a.x) % W;
+    const gy = Math.floor(a.y) % H;
+    if (gx >= 0 && gx < W && gy >= 0 && gy < H) {
+      const idx = (gy * W + gx) * 4;
+      img.data[idx] = 192; img.data[idx+1] = 132; img.data[idx+2] = 252; img.data[idx+3] = 255;
+    }
+  }
+  gridCtx.putImageData(img, 0, 0);
+}
+
+function renderSparkline() {
+  const w = sparkCanvas.width, h = sparkCanvas.height;
+  sparkCtx.clearRect(0, 0, w, h);
+  if (efficiencyHistory.length < 2) return;
+
+  sparkCtx.strokeStyle = '#5b8def';
+  sparkCtx.lineWidth = 1.5;
+  sparkCtx.beginPath();
+  const step = w / (efficiencyHistory.length - 1);
+  for (let i = 0; i < efficiencyHistory.length; i++) {
+    const x = i * step;
+    const y = h - efficiencyHistory[i] * h;
+    i === 0 ? sparkCtx.moveTo(x, y) : sparkCtx.lineTo(x, y);
+  }
+  sparkCtx.stroke();
+
+  // Fill under
+  sparkCtx.lineTo((efficiencyHistory.length - 1) * step, h);
+  sparkCtx.lineTo(0, h);
+  sparkCtx.closePath();
+  sparkCtx.fillStyle = 'rgba(91,141,239,0.08)';
+  sparkCtx.fill();
+}
+
+function updateMetrics() {
+  const total = totalReused + totalComputed;
+  const eff = total > 0 ? (totalReused / total * 100) : 0;
+
+  document.getElementById('efficiency-num').textContent = eff.toFixed(1) + '%';
+  document.getElementById('efficiency-bar').style.width = eff + '%';
+  document.getElementById('s-reused').textContent = totalReused.toLocaleString();
+  document.getElementById('s-computed').textContent = totalComputed.toLocaleString();
+  document.getElementById('s-total').textContent = total.toLocaleString();
+
+  let trusted = 0;
+  for (const p of patterns.values()) if (p.trust >= trustThreshold && p.hits >= 3) trusted++;
+  document.getElementById('s-patterns').textContent = patterns.size.toLocaleString();
+  document.getElementById('s-trusted').textContent = trusted.toLocaleString();
+  document.getElementById('s-hitrate').textContent = (dictLookups > 0 ? (dictHits / dictLookups * 100).toFixed(1) : '0') + '%';
+
+  // Ternary distribution
+  let neg = 0, zero = 0, pos = 0;
+  for (let r = 0; r < H; r++)
+    for (let c = 0; c < W; c++) {
+      const t = ternary[r][c];
+      if (t === -1) neg++; else if (t === 1) pos++; else zero++;
+    }
+  document.getElementById('s-neg').textContent = neg;
+  document.getElementById('s-zero').textContent = zero;
+  document.getElementById('s-pos').textContent = pos;
+
+  document.getElementById('tick-display').textContent = tick;
+  document.getElementById('gen-display').textContent = generation;
+
+  // Sample patch from center
+  const patch = extractPatch(Math.floor(W / 2), Math.floor(H / 2));
+  const strip = document.getElementById('sample-patch');
+  strip.innerHTML = '';
+  for (let i = 0; i < patch.length; i++) {
+    const d = document.createElement('span');
+    d.className = 'trit ' + (patch[i] === -1 ? 'neg' : patch[i] === 1 ? 'pos' : 'zero');
+    strip.appendChild(d);
+  }
+}
+
+// ═══ CONTROLS ═══
+
+function toggleRun() {
+  running = !running;
+  document.getElementById('btn-toggle').textContent = running ? 'Pause' : 'Run';
+  document.getElementById('btn-toggle').className = running ? 'active' : '';
+}
+
+function stepOnce() {
+  if (running) { running = false; document.getElementById('btn-toggle').textContent = 'Run'; document.getElementById('btn-toggle').className = ''; }
+  engineStep();
+  renderGrid();
+  renderSparkline();
+  updateMetrics();
+}
+
+function resetTrust() {
+  patterns.clear();
+  dictLookups = 0; dictHits = 0;
+  totalReused = 0; totalComputed = 0;
+  efficiencyHistory = [];
+  generation++;
+}
+
+function mutateRandom() {
+  // Perturb a random region of the scent grid
+  const cx = Math.floor(Math.random() * W);
+  const cy = Math.floor(Math.random() * H);
+  const r = 8;
+  for (let dy = -r; dy <= r; dy++)
+    for (let dx = -r; dx <= r; dx++) {
+      const gy = ((cy + dy) % H + H) % H;
+      const gx = ((cx + dx) % W + W) % W;
+      scent[gy][gx] = (Math.random() - 0.5) * 10;
+    }
+  generation++;
+}
+
+// Slider bindings
+document.getElementById('sl-trust').oninput = function() { trustThreshold = +this.value; document.getElementById('sv-trust').textContent = (+this.value).toFixed(2); };
+document.getElementById('sl-fade').oninput = function() { scentFade = +this.value; document.getElementById('sv-fade').textContent = (+this.value).toFixed(2); };
+document.getElementById('sl-inhib').oninput = function() { inhibitTh = +this.value; document.getElementById('sv-inhib').textContent = (+this.value).toFixed(2); };
+document.getElementById('sl-activ').oninput = function() { activateTh = +this.value; document.getElementById('sv-activ').textContent = (+this.value).toFixed(2); };
+
+// ═══ MAIN LOOP ═══
+
+let lastTime = performance.now(), frameCount = 0;
+
+function loop() {
+  if (running) {
+    engineStep();
+  }
+  renderGrid();
+  if (tick % 5 === 0) {
+    renderSparkline();
+    updateMetrics();
+  }
+
+  frameCount++;
+  const now = performance.now();
+  if (now - lastTime >= 1000) {
+    document.getElementById('fps-display').textContent = frameCount;
+    frameCount = 0;
+    lastTime = now;
+  }
+  requestAnimationFrame(loop);
+}
+
+// Boot
+initGrid();
+resizeCanvases();
+window.addEventListener('resize', resizeCanvases);
+loop();
+</script>
+</body>
+</html>

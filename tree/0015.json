@@ -1,0 +1,33 @@
+{
+  "run_id": "0015",
+  "ts": 1793368265.7595296,
+  "task": "Read the ledger, then write a plan: how Mnemo should serve recall to the other siblings.",
+  "model": "fraynix-dreamer-ultimate:8b",
+  "root": "root",
+  "nodes": [
+    {
+      "id": "n001",
+      "parent": "root",
+      "kind": "read_ledger",
+      "ok": true,
+      "sha8": "e30e04a5"
+    },
+    {
+      "id": "n002",
+      "parent": "n001",
+      "kind": "write_plan",
+      "ok": true,
+      "sha8": "30675f6e",
+      "score": 1.0,
+      "file": "0015-plan-mnemo-serving-recall-to-siblings.md"
+    },
+    {
+      "id": "n003",
+      "parent": "n002",
+      "kind": "reason",
+      "ok": true,
+      "sha8": ""
+    }
+  ],
+  "measured": true
+}

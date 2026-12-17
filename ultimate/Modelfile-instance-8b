@@ -1,0 +1,14 @@
+FROM fraynix-ultimate:8b-v2
+
+PARAMETER temperature 0.618
+PARAMETER top_p 0.886
+PARAMETER top_k 89
+PARAMETER repeat_penalty 1.1
+PARAMETER num_ctx 32768
+PARAMETER num_predict 16384
+
+#--SYSTEM-INJECT--
+SYSTEM """
+@SYSTEM_BODY@
+"""
+#--END-SYSTEM-INJECT--

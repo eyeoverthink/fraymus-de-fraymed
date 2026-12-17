@@ -1,0 +1,5 @@
+[STATE_SEEK] boot recovery check: restored 0
+[V13 LISTENER] spawned on the doorbell port (ring -> wake_check)
+? [F:\ DRIVE DETECTED] Scanning F:\ for gpt-oss-120b weights...
+?? [RECALL] Using Ollama model tag 'gpt-oss:120b' (Set OLLAMA_MODELS=F:\ollama\models)
+? FRAYNIX-DREAMER 120B DAEMON + AUTO-GIT SERVER ONLINE AT http://localhost:8080

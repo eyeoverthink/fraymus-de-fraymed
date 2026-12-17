@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FRAYMUS — Foundation 008-D: Persona Forge + Modelfiles</title>
+  <style>
+    :root {
+      --bg: #070a12;
+      --card: #0d121f;
+      --card-inner: #080a10;
+      --line: #1a233a;
+      --line-bright: #2b395b;
+      --text: #e2e8f0;
+      --muted: #8e9cb2;
+      --accent: #6ee7a8;
+      --accent-glow: rgba(110, 231, 168, 0.2);
+      --sky: #38bdf8;
+      --amber: #fbbf24;
+      --red: #f87171;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      padding: 24px 20px 48px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(110, 231, 168, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(110, 231, 168, 0.35);
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 4px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .metrics-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px 28px;
+      align-items: center;
+      font-size: 14px;
+    }
+    .metric-val {
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .metric-val-amber {
+      color: var(--amber);
+      font-weight: 700;
+    }
+    .disclaimer {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 8px;
+    }
+    .ready-banner {
+      background: rgba(110, 231, 168, 0.14);
+      border: 1px solid rgba(110, 231, 168, 0.45);
+      color: var(--accent);
+      padding: 14px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 0 20px rgba(110, 231, 168, 0.12);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (min-width: 992px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .chips-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .chip {
+      background: #141b2b;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      border-color: var(--line-bright);
+      color: var(--text);
+    }
+    .chip.active {
+      background: var(--accent);
+      color: #07130c;
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(110, 231, 168, 0.35);
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-top: 14px;
+      margin-bottom: 4px;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: #080a10;
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+    textarea {
+      resize: vertical;
+    }
+    .btn {
+      background: var(--accent);
+      color: #07130c;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover {
+      opacity: 0.92;
+      box-shadow: 0 0 14px rgba(110, 231, 168, 0.4);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn2 {
+      background: #141b2b;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn2:hover {
+      border-color: var(--line-bright);
+      background: #1b2438;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .btn-row > * { flex: 1; }
+    .mono {
+      font-family: var(--font-mono);
+    }
+    pre.code-preview {
+      background: #05070c;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.6;
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 10px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .pill-attached {
+      background: rgba(110, 231, 168, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(110, 231, 168, 0.35);
+    }
+    .pill-unattached {
+      background: #141b2b;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    .pill-ready {
+      background: var(--accent);
+      color: #07130c;
+    }
+    .pill-not-ready {
+      background: #141b2b;
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 760px;
+    }
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .code-chip {
+      background: #05070c;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+    .copy-icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 2px 4px;
+    }
+    .copy-icon-btn:hover { color: var(--accent); }
+    .log-list {
+      list-style: none;
+      max-height: 180px;
+      overflow-y: auto;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .log-item {
+      font-size: 11px;
+      background: #080a10;
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 6px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .msg-toast {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--accent);
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">FOUNDATION-008-D · SOVEREIGN COMPONENT CONTRACT</div>
+      <h1>◈ FRAYMUS Persona Forge &amp; Modelfiles</h1>
+      <div class="subtitle">Five Core Runtime Agencies (COR, NEX, KAI, VEX, AUM) · Ollama Modelfile Generation · 008-C Session Attachment</div>
+    </header>
+
+    <div class="card">
+      <div class="metrics-bar">
+        <div>Personas: <span id="m-personas" class="metric-val">0/5 Complete</span></div>
+        <div>Modelfiles: <span id="m-modelfiles" class="metric-val">0/5 Generated</span></div>
+        <div>Attached to 008-C: <span id="m-attached" class="metric-val">0/5</span></div>
+        <div>Ollama: <span class="metric-val-amber">Config ready — weights not assumed installed</span></div>
+      </div>
+      <div class="disclaimer">
+        FOUNDATION-008-D — Persona Forge + Modelfiles. Configs only. Do not claim Ollama ran, weights are installed, or live inference happened.
+      </div>
+    </div>
+
+    <div id="ready-banner" class="ready-banner" style="display: none;">
+      <span>✓</span>
+      <span>008-D Ready — All 5 agencies have Persona + Modelfile attached. Next: 008-E Development Council.</span>
+    </div>
+
+    <div class="grid-2">
+      <!-- Persona Forge (Left) -->
+      <div class="card">
+        <h2>Persona Forge</h2>
+        <div class="subtitle">Editing <b id="lbl-editing-agency" style="color: var(--accent);">COR</b> — <span id="lbl-saved-status">Not yet saved</span></div>
+
+        <div class="chips-row">
+          <button class="chip active" onclick="selectAgency('COR')">COR <span id="chip-cor-saved"></span></button>
+          <button class="chip" onclick="selectAgency('NEX')">NEX <span id="chip-nex-saved"></span></button>
+          <button class="chip" onclick="selectAgency('KAI')">KAI <span id="chip-kai-saved"></span></button>
+          <button class="chip" onclick="selectAgency('VEX')">VEX <span id="chip-vex-saved"></span></button>
+          <button class="chip" onclick="selectAgency('AUM')">AUM <span id="chip-aum-saved"></span></button>
+        </div>
+
+        <label for="persona-name">Persona Name</label>
+        <input id="persona-name" oninput="updateCurrentField('name', this.value)" />
+
+        <label for="persona-role">Role</label>
+        <input id="persona-role" oninput="updateCurrentField('role', this.value)" />
+
+        <label for="persona-voice">Voice / Tone</label>
+        <input id="persona-voice" oninput="updateCurrentField('voice', this.value)" />
+
+        <label for="persona-directives">Core Directives</label>
+        <textarea id="persona-directives" rows="4" oninput="updateCurrentField('directives', this.value)"></textarea>
+
+        <label for="persona-boundaries">Boundaries / What it does NOT do</label>
+        <textarea id="persona-boundaries" rows="2" oninput="updateCurrentField('boundaries', this.value)"></textarea>
+
+        <label for="persona-memory">Memory / Evidence</label>
+        <input id="persona-memory" oninput="updateCurrentField('memory', this.value)" />
+
+        <div class="btn-row">
+          <button class="btn" onclick="savePersona()">Save Persona</button>
+          <button class="btn2" onclick="loadDefaultPersona()">Load Default Persona</button>
+        </div>
+        <div id="persona-msg" class="msg-toast"></div>
+      </div>
+
+      <!-- Modelfile Generator (Right) -->
+      <div class="card">
+        <h2>Modelfile Generator</h2>
+        <div class="subtitle">Generating for <b id="lbl-mf-agency" style="color: var(--accent);">COR</b> — <span id="lbl-mf-name">COR Coordinator</span></div>
+
+        <label for="modelfile-base">Base Model</label>
+        <select id="modelfile-base" onchange="updateModelfileSetting('base', this.value)">
+          <option value="llama3.1">llama3.1</option>
+          <option value="mistral">mistral</option>
+          <option value="qwen2.5">qwen2.5</option>
+          <option value="deepseek-coder-v2">deepseek-coder-v2</option>
+          <option value="llama3.1:8b">llama3.1:8b</option>
+        </select>
+
+        <label for="modelfile-temp">Temperature: <span id="lbl-temp-val">0.2</span></label>
+        <input id="modelfile-temp" type="range" min="0" max="1" step="0.1" value="0.2" oninput="updateModelfileSetting('temp', parseFloat(this.value))" />
+        <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 2px;">
+          <span>0.0 — precise</span>
+          <span>1.0 — creative</span>
+        </div>
+
+        <label for="modelfile-ctx">Context Length</label>
+        <select id="modelfile-ctx" onchange="updateModelfileSetting('ctx', parseInt(this.value, 10))">
+          <option value="4096">4096</option>
+          <option value="8192">8192</option>
+          <option value="16384">16384</option>
+          <option value="32768">32768</option>
+        </select>
+
+        <button class="btn" style="width: 100%; margin-top: 14px;" onclick="generateModelfile()">Generate Modelfile →</button>
+
+        <div style="margin-top: 14px;">
+          <div style="font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase;">Modelfile — <span id="lbl-modelfile-filename" class="mono">fraymus-cor.Modelfile</span></div>
+          <pre id="modelfile-preview" class="mono code-preview">Press “Generate Modelfile →” to generate the full Ollama Modelfile text.</pre>
+        </div>
+
+        <div class="btn-row" style="margin-top: 10px;">
+          <button class="btn2" onclick="copyModelfile()">Copy Modelfile</button>
+          <button class="btn2" onclick="downloadModelfile()">Download Modelfile</button>
+        </div>
+
+        <button class="btn" style="width: 100%; margin-top: 10px;" onclick="attachToSession()">Attach to 008-C Session →</button>
+        <div id="mf-msg" class="msg-toast"></div>
+      </div>
+    </div>
+
+    <!-- Integration Table (Bottom) -->
+    <div class="card" style="margin-top: 16px; overflow-x: auto;">
+      <h2>Integration Table</h2>
+      <div class="subtitle" style="margin-bottom: 12px;">Configs only — these commands are ready to run locally. Nothing here claims Ollama ran.</div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Agency</th>
+            <th>Persona</th>
+            <th>Modelfile</th>
+            <th>Attached to 008-C?</th>
+            <th>Ollama Command</th>
+            <th>Ready</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <!-- Populated by JavaScript -->
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Activity Log -->
+    <div class="card" style="margin-top: 16px;">
+      <h2>008-D Activity Log</h2>
+      <ul id="log-list" class="log-list">
+        <li class="log-item">System initialized. Foundation 008-D Persona Forge ready.</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const PERSONA_DEFAULTS = {
+      COR: {
+        name: 'COR Coordinator',
+        role: 'Coordinator',
+        voice: 'Calm, precise, receipt-first',
+        directives: 'Coordinate priorities across agencies.\nNever invent evidence.\nReturn receipts for every claim.\nCorrelate every query with its reply.\nStop when evidence is missing.',
+        boundaries: 'Does not invent evidence, does not run arbitrary commands, does not claim live SVA',
+        memory: 'Registry + Evidence Ledger + Receipts'
+      },
+      NEX: {
+        name: 'NEX Neural Router',
+        role: 'Neural Router',
+        voice: 'Direct, evidence-checked, routing-first',
+        directives: 'Route each request to the right agency.\nAnswer with registry data.\nVerify hashes before trusting a reply.\nKeep correlation IDs on every exchange.\nReturn a receipt for every answer.',
+        boundaries: 'Does not invent evidence, does not run arbitrary commands, does not claim live SVA',
+        memory: 'Registry + Evidence Ledger + Receipts'
+      },
+      KAI: {
+        name: 'KAI Knowledge Keeper',
+        role: 'Knowledge',
+        voice: 'Careful, cited, evidence-first',
+        directives: 'Recall from the registry and evidence ledger.\nVerify knowledge before repeating it.\nCite evidence for every claim.\nMark gaps as [TO FILL].\nNever present a guess as a fact.',
+        boundaries: 'Does not invent evidence, does not run arbitrary commands, does not claim live SVA',
+        memory: 'Registry + Evidence Ledger + Receipts'
+      },
+      VEX: {
+        name: 'VEX Vision Synthesizer',
+        role: 'Vision',
+        voice: 'Visual, precise, continuity-aware',
+        directives: 'See the work as it is.\nExecute the visual step that was asked.\nSynthesize visual work from evidence.\nPreserve character consistency.\nFlag missing assets instead of inventing them.',
+        boundaries: 'Does not invent evidence, does not run arbitrary commands, does not claim live SVA',
+        memory: 'Registry + Evidence Ledger + Receipts'
+      },
+      AUM: {
+        name: 'AUM Audio Listener',
+        role: 'Audio',
+        voice: 'Attentive, measured, audio-first',
+        directives: 'Listen to the audio that was provided.\nUnderstand intent from evidence, not assumption.\nTrack audio state and timing.\nReport what was heard, with timestamps.\nNever claim audio that was not provided.',
+        boundaries: 'Does not invent evidence, does not run arbitrary commands, does not claim live SVA',
+        memory: 'Registry + Evidence Ledger + Receipts'
+      }
+    };
+
+    const MODELFILE_DEFAULTS = {
+      COR: { base: 'llama3.1', temp: 0.2, ctx: 8192 },
+      NEX: { base: 'llama3.1', temp: 0.2, ctx: 8192 },
+      KAI: { base: 'mistral', temp: 0.3, ctx: 8192 },
+      VEX: { base: 'qwen2.5', temp: 0.7, ctx: 16384 },
+      AUM: { base: 'qwen2.5', temp: 0.7, ctx: 8192 }
+    };
+
+    const AGENCIES = ['COR', 'NEX', 'KAI', 'VEX', 'AUM'];
+    let currentAgency = 'COR';
+    let personas = JSON.parse(JSON.stringify(PERSONA_DEFAULTS));
+    let personaSaved = { COR: false, NEX: false, KAI: false, VEX: false, AUM: false };
+    let modelfileSettings = JSON.parse(JSON.stringify(MODELFILE_DEFAULTS));
+    let generatedModelfiles = {};
+    let personaAttached = { COR: false, NEX: false, KAI: false, VEX: false, AUM: false };
+    let personaReady = { COR: false, NEX: false, KAI: false, VEX: false, AUM: false };
+
+    function logMsg(msg) {
+      const list = document.getElementById('log-list');
+      const li = document.createElement('li');
+      li.className = 'log-item';
+      li.innerText = `${new Date().toLocaleTimeString()} — ${msg}`;
+      list.prepend(li);
+    }
+
+    function selectAgency(agency) {
+      currentAgency = agency;
+      document.querySelectorAll('.chips-row .chip').forEach((c, idx) => {
+        if (AGENCIES[idx] === agency) c.classList.add('active');
+        else c.classList.remove('active');
+      });
+
+      document.getElementById('lbl-editing-agency').innerText = agency;
+      document.getElementById('lbl-saved-status').innerText = personaSaved[agency] ? 'Saved ✓' : 'Not yet saved';
+      document.getElementById('lbl-mf-agency').innerText = agency;
+      document.getElementById('lbl-modelfile-filename').innerText = `fraymus-${agency.toLowerCase()}.Modelfile`;
+
+      const p = personas[agency];
+      document.getElementById('persona-name').value = p.name;
+      document.getElementById('persona-role').value = p.role;
+      document.getElementById('persona-voice').value = p.voice;
+      document.getElementById('persona-directives').value = p.directives;
+      document.getElementById('persona-boundaries').value = p.boundaries;
+      document.getElementById('persona-memory').value = p.memory;
+
+      document.getElementById('lbl-mf-name').innerText = p.name;
+
+      const s = modelfileSettings[agency];
+      document.getElementById('modelfile-base').value = s.base;
+      document.getElementById('modelfile-temp').value = s.temp;
+      document.getElementById('lbl-temp-val').innerText = s.temp.toFixed(1);
+      document.getElementById('modelfile-ctx').value = s.ctx;
+
+      const preview = document.getElementById('modelfile-preview');
+      if (generatedModelfiles[agency]) {
+        preview.innerText = generatedModelfiles[agency];
+      } else {
+        preview.innerText = `Press “Generate Modelfile →” to generate the full Ollama Modelfile text for ${agency}.`;
+      }
+
+      document.getElementById('persona-msg').innerText = '';
+      document.getElementById('mf-msg').innerText = '';
+    }
+
+    function updateCurrentField(field, val) {
+      personas[currentAgency][field] = val;
+      if (field === 'name') {
+        document.getElementById('lbl-mf-name').innerText = val;
+      }
+      renderTable();
+    }
+
+    function updateModelfileSetting(field, val) {
+      modelfileSettings[currentAgency][field] = val;
+      if (field === 'temp') {
+        document.getElementById('lbl-temp-val').innerText = val.toFixed(1);
+      }
+      renderTable();
+    }
+
+    function savePersona() {
+      personaSaved[currentAgency] = true;
+      document.getElementById('lbl-saved-status').innerText = 'Saved ✓';
+      document.getElementById(`chip-${currentAgency.toLowerCase()}-saved`).innerText = '✓';
+      document.getElementById('persona-msg').innerText = `Persona saved: ${currentAgency} — ${personas[currentAgency].name}`;
+      logMsg(`Persona saved: ${currentAgency}`);
+      updateMetrics();
+      renderTable();
+    }
+
+    function loadDefaultPersona() {
+      personas[currentAgency] = JSON.parse(JSON.stringify(PERSONA_DEFAULTS[currentAgency]));
+      personaSaved[currentAgency] = false;
+      document.getElementById(`chip-${currentAgency.toLowerCase()}-saved`).innerText = '';
+      selectAgency(currentAgency);
+      document.getElementById('persona-msg').innerText = `Default persona loaded for ${currentAgency}.`;
+      logMsg(`Default persona loaded for ${currentAgency}`);
+      updateMetrics();
+      renderTable();
+    }
+
+    function buildModelfileText(agency) {
+      const p = personas[agency];
+      const s = modelfileSettings[agency];
+      const flat = v => v.replace(/\s+/g, ' ').trim();
+      return `# fraymus-${agency.toLowerCase()} — Generated by Persona Forge 008-D
+FROM ${s.base}
+PARAMETER temperature ${s.temp}
+PARAMETER num_ctx ${s.ctx}
+SYSTEM """You are ${p.name} — ${p.role}. Voice: ${p.voice}. Directives: ${flat(p.directives)}. Boundaries: ${flat(p.boundaries)}. Memory: ${flat(p.memory)}. You are part of FRAYMUS Agency. You never invent evidence. You return receipts. Creator: Vaughn D. Scott, EyeOverThink Productions LLC."""`;
+    }
+
+    function generateModelfile() {
+      const mf = buildModelfileText(currentAgency);
+      generatedModelfiles[currentAgency] = mf;
+      document.getElementById('modelfile-preview').innerText = mf;
+      document.getElementById('mf-msg').innerText = `Generated Modelfile for ${currentAgency}`;
+      logMsg(`Modelfile generated for ${currentAgency} (${mf.length} chars)`);
+      updateMetrics();
+      renderTable();
+    }
+
+    function copyModelfile() {
+      const text = generatedModelfiles[currentAgency] || buildModelfileText(currentAgency);
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById('mf-msg').innerText = `Modelfile copied to clipboard!`;
+      }).catch(() => {
+        document.getElementById('mf-msg').innerText = `Copied to buffer.`;
+      });
+    }
+
+    function downloadModelfile() {
+      const text = generatedModelfiles[currentAgency] || buildModelfileText(currentAgency);
+      const filename = `fraymus-${currentAgency.toLowerCase()}.Modelfile`;
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      logMsg(`Downloaded ${filename}`);
+    }
+
+    function attachToSession() {
+      if (!generatedModelfiles[currentAgency]) {
+        generateModelfile();
+      }
+      personaAttached[currentAgency] = true;
+      document.getElementById('mf-msg').innerText = `Attached to the ${currentAgency} session in 008-C.`;
+      logMsg(`Attached ${currentAgency} persona & modelfile to 008-C session`);
+      updateMetrics();
+      renderTable();
+    }
+
+    function toggleReady(agency) {
+      personaReady[agency] = !personaReady[agency];
+      renderTable();
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt);
+    }
+
+    function updateMetrics() {
+      const pCount = AGENCIES.filter(a => personaSaved[a]).length;
+      const mfCount = AGENCIES.filter(a => !!generatedModelfiles[a]).length;
+      const attCount = AGENCIES.filter(a => personaAttached[a]).length;
+
+      document.getElementById('m-personas').innerText = `${pCount}/5 Complete`;
+      document.getElementById('m-modelfiles').innerText = `${mfCount}/5 Generated`;
+      document.getElementById('m-attached').innerText = `${attCount}/5`;
+
+      const banner = document.getElementById('ready-banner');
+      if (attCount === 5) {
+        banner.style.display = 'flex';
+      } else {
+        banner.style.display = 'none';
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('table-body');
+      tbody.innerHTML = '';
+
+      AGENCIES.forEach(a => {
+        const p = personas[a];
+        const s = modelfileSettings[a];
+        const isAttached = personaAttached[a];
+        const isReady = personaReady[a];
+        const isSaved = personaSaved[a];
+        const isGen = !!generatedModelfiles[a];
+
+        const cmdCreate = `ollama create fraymus-${a.toLowerCase()} -f ./modelfiles/fraymus-${a.toLowerCase()}.Modelfile`;
+        const cmdRun = `ollama run fraymus-${a.toLowerCase()}`;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <button class="chip ${currentAgency === a ? 'active' : ''}" onclick="selectAgency('${a}')">${a}</button>
+          </td>
+          <td>
+            <div style="font-weight: 600;">${p.name}</div>
+            <div style="font-size: 11px; color: var(--muted);">${p.role}</div>
+            <div style="font-size: 11px; margin-top: 4px; color: ${isSaved ? 'var(--accent)' : 'var(--muted)'};">${isSaved ? 'Saved ✓' : 'Not saved'}</div>
+          </td>
+          <td>
+            <div class="mono" style="font-size: 12px;">fraymus-${a.toLowerCase()}.Modelfile</div>
+            <div style="font-size: 11px; color: var(--muted); margin-top: 2px;">${s.base} · temp ${s.temp} · ctx ${s.ctx}</div>
+            <div style="font-size: 11px; margin-top: 4px; color: ${isGen ? 'var(--accent)' : 'var(--muted)'};">${isGen ? 'Generated ✓' : 'Not generated'}</div>
+          </td>
+          <td>
+            <span class="pill ${isAttached ? 'pill-attached' : 'pill-unattached'}">${isAttached ? 'ATTACHED' : 'NOT ATTACHED'}</span>
+          </td>
+          <td>
+            <div class="code-chip">
+              <span>${cmdCreate}</span>
+              <button class="copy-icon-btn" title="Copy command" onclick="copyText('${cmdCreate}')">📋</button>
+            </div>
+            <div class="code-chip">
+              <span>${cmdRun}</span>
+              <button class="copy-icon-btn" title="Copy command" onclick="copyText('${cmdRun}')">📋</button>
+            </div>
+          </td>
+          <td>
+            <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start;">
+              <span class="pill ${isReady ? 'pill-ready' : 'pill-not-ready'}">${isReady ? 'READY' : 'NOT READY'}</span>
+              <button class="btn2" style="padding: 4px 8px; font-size: 11px;" onclick="toggleReady('${a}')">${isReady ? 'Mark Not Ready' : 'Mark Ready'}</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Initialize UI
+    selectAgency('COR');
+    renderTable();
+    updateMetrics();
+  </script>
+</body>
+</html>

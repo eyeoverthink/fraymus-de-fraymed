@@ -1,0 +1,17 @@
+{
+  "slots": [
+    {"name":"Architect", "kind":"demo", "model":"demo-architect"},
+    {"name":"Algorithm", "kind":"demo", "model":"demo-algorithm"},
+    {"name":"Data Model", "kind":"demo", "model":"demo-data"},
+    {"name":"Implementation", "kind":"demo", "model":"demo-implementation"},
+    {"name":"Critic", "kind":"demo", "model":"demo-critic"},
+    {"name":"Validator", "kind":"demo", "model":"demo-validator"},
+    {"name":"Optimizer", "kind":"demo", "model":"demo-optimizer"},
+    {"name":"Integrator", "kind":"demo", "model":"demo-integrator"}
+  ],
+  "passes": 2,
+  "timeout_seconds": 90,
+  "max_elapsed_seconds": 18000,
+  "max_output_tokens": 1500,
+  "allow_remote": false
+}

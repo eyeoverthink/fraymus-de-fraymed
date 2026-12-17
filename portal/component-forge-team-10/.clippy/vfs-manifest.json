@@ -1,0 +1,87 @@
+[
+  {
+    "path": "App.tsx",
+    "file": {
+      "file_name": "/mnt/data/src/App.tsx",
+      "storage_handle": "",
+      "storage_type": "BASE64"
+    }
+  },
+  {
+    "path": "index.css",
+    "file": {
+      "file_name": "/mnt/data/.krabby/agentic_web_artifacts/agentic_artifact_267982125245/68cf110bbc1a/index.css",
+      "storage_handle": "",
+      "storage_type": "BASE64",
+      "source_identifiers": [
+        {
+          "type": "fbid",
+          "value": 106125181841125
+        },
+        {
+          "type": "typed_fbid",
+          "value": {
+            "fbid": 1597186536804648,
+            "fbtype": 106202
+          }
+        },
+        {
+          "type": "typed_fbid",
+          "value": {
+            "fbid": 1597186540137981,
+            "fbtype": 106202
+          }
+        },
+        {
+          "type": "typed_fbid",
+          "value": {
+            "fbid": 1597186543471314,
+            "fbtype": 106202
+          }
+        },
+        {
+          "type": "typed_fbid",
+          "value": {
+            "fbid": 1597186546804647,
+            "fbtype": 106202
+          }
+        },
+        {
+          "type": "typed_fbid",
+          "value": {
+            "fbid": 1597186550137980,
+            "fbtype": 106202
+          }
+        },
+        {
+          "type": "typed_fbid",
+          "value": {
+            "fbid": 1597186553471313,
+            "fbtype": 106202
+          }
+        },
+        {
+          "type": "typed_fbid",
+          "value": {
+            "fbid": 1597186556804646,
+            "fbtype": 106202
+          }
+        },
+        {
+          "type": "url",
+          "value": "https://www.h.metaaiusercontent.com/app/maiwa-p-e06748f933b5af28dc76d1e60068ed62e3929b7b93fd5a85/actions"
+        }
+      ],
+      "source_tools": [
+        "container.build_react_artifact",
+        "container.create",
+        "container.create_web_artifact_agent_stateful",
+        "container.edit_file",
+        "container.python_execution",
+        "container.validate_react_artifact",
+        "container.view",
+        "p13n_tool.memory_search"
+      ]
+    }
+  }
+]

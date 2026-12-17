@@ -1,0 +1,27 @@
+{
+  "run_id": "0012",
+  "ts": 1793353124.6903088,
+  "task": "Read the ledger, then write a plan: what policy read budget should the wake wire use?",
+  "model": "fraynix-dreamer-ultimate:8b",
+  "root": "root",
+  "nodes": [
+    {
+      "id": "n001",
+      "parent": "root",
+      "kind": "write_plan",
+      "ok": true,
+      "sha8": "43da1c8d",
+      "score": 1.0,
+      "file": "plans/0012-plan-wake-wire-policy-budget.md",
+      "backfilled": "from plans/ numbering at repair time (.md target fixed)"
+    },
+    {
+      "id": "n002",
+      "parent": "n001",
+      "kind": "reason",
+      "ok": true,
+      "sha8": ""
+    }
+  ],
+  "measured": true
+}

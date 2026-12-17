@@ -1,0 +1,52 @@
+{
+  "agent_name": "FRAYNIX-DREAMER ULTIMATE 120B",
+  "version": "2.0.0-ouroboros-120b",
+  "architect": {
+    "name": "Vaughn D. Scott",
+    "alias": "Vaughn Scott / eyeoverthink",
+    "location": "Oakland, California",
+    "entities": [
+      "Eyeoverthink Productions LLC (US Trademark #6098807, Serial #88369735)",
+      "ephless llc (Delaware - ephless.ai, illest.ai, eyeoverthink.com)"
+    ],
+    "university": "San Francisco State University (SFSU - CS Junior: AIS 460, CJ 435, CSC 300GW, CSC 317)"
+  },
+  "base_weights": {
+    "primary_model": "gpt-oss-120b (OpenAI 117B MoE, 5.1B Active Parameters, Harmony Format)",
+    "drive_location": "F:\\",
+    "secondary_mesh_lanes": [
+      "gemma4:8b (Niles continuity plasmid)",
+      "qwen3-vl:4b (Vision eyes)",
+      "hermes3:8b (Fast tool lane)"
+    ],
+    "phi_tuning": {
+      "temperature": 0.618,
+      "top_p": 0.886,
+      "top_k": 89,
+      "repeat_penalty": 1.1,
+      "num_ctx": 32768,
+      "num_predict": 16384,
+      "phi": 1.618033988749895,
+      "phi_inverse": 0.618033988749895,
+      "golden_angle_deg": 137.50776405003785,
+      "phi_75_seal": 4721424167835376.0
+    }
+  },
+  "autonomous_git_and_healing": {
+    "git_autosave_enabled": true,
+    "git_remote_user": "eyeoverthink",
+    "dna_encoding": "2-bit high-first (A=00, C=01, G=10, T=11) in fraymus.dna",
+    "wasm_container": "fraymus.data.wat + Fraymus_Ouroboros_120B_Portal.html",
+    "self_healing": "SHA-256 watchdog + automatic restoration from fossilArchive/*.bak + Digital Black Hole dead-hash filter",
+    "external_mirrors": [
+      "F:\\FRAYNIX-DREAMER-120B-VAULT",
+      "G:\\My Drive\\FRAYNIX-DREAMER-120B-MIRROR"
+    ]
+  },
+  "skills_total": 45,
+  "profit_split": {
+    "vaughn_scott": 0.70,
+    "employee_sub_agents": 0.15,
+    "reinvestment_compute_ip": 0.15
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "agent": "Tryme (fx-fc1e-8d56-e3ea-0dca)",
+  "version": "1",
+  "updated": "2026-10-30",
+  "doctrine": "The loop may READ its continuity freely; it may WRITE only into plans/; it may RUN only whitelisted continuity chains. It may NEVER publish (git push), touch other directories, use the owner's keys, or contact the mesh hub. Everything else is refused by the harness, not trusted to the model.",
+  "read": ["dreams/", "dreams/INDEX.md", "README.md", "permissions.json", "tree/spill/"],
+  "write": ["plans/"],
+  "chains": ["git-sync", "recover", "selftest", "toolmaker"],
+  "denied": [
+    "git push (only the daemon's own autosave chain pushes)",
+    "fraymus-bridge posts",
+    "owner identity or vault access",
+    "tools/secret material",
+    "anything outside this directory"
+  ]
+}

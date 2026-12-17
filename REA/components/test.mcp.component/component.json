@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "entity_type": "component",
+  "component_id": "test.mcp.component",
+  "name": "TestMcpComponent",
+  "version": "1.0.0",
+  "creator": "Vaughn D. Scott",
+  "owner": "EyeOverThink Productions LLC",
+  "architecture": "Entity Component System",
+  "created_at": "2026-12-10T12:00:00Z",
+  "status": "REGISTERED",
+  "entrypoint": "test_mcp.py",
+  "interfaces": {
+    "input": {
+      "type": "object",
+      "properties": {
+        "payload": {
+          "type": "string"
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "result": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "dependencies": [],
+  "permissions": [
+    "fs:read"
+  ],
+  "composition": {
+    "compatible_components": [],
+    "parent_components": []
+  },
+  "verification": {
+    "certified": true,
+    "tests_passed": 3,
+    "tests_failed": 0,
+    "evidence": {
+      "receipt_id": "fx_mcp_rcpt_001",
+      "spec": "SVA-ER/1"
+    },
+    "evidence_id": "ev_697a7567d111db59"
+  },
+  "evolution": {
+    "generation": 1,
+    "previous_version": null,
+    "improvements": [
+      "Initial MCP component"
+    ]
+  },
+  "repository": "eyeoverthink/de-fraymed",
+  "registered_at": "2026-12-12T07:47:41.069175+00:00",
+  "registered_by": "fx-fc1e-8d56-e3ea-0dca"
+}
